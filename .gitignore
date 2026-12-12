@@ -228,3 +228,5 @@ data/
 checkpoints/
 results/*.png
 *.mp4
+
+cache/
