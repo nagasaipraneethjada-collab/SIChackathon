@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific exclusions
+saliency-env/
+data/
+checkpoints/
+results/
+runs/
+outputs/
+
+# Model weights
+*.pth
+*.pt
+*.onnx
+*.ckpt
+
+# macOS
+.DS_Store
