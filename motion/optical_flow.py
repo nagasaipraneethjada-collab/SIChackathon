@@ -56,3 +56,16 @@ def flow_to_color(flow):
     hsv[..., 1] = 255
     hsv[..., 2] = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+def in_bounds_mask(flow):
+    """(B,2,H,W) flow current->previous -> (B,1,H,W) float, 1 where the source pixel is inside the image."""
+    b, _, h, w = flow.shape
+    ys, xs = torch.meshgrid(
+        torch.arange(h, dtype=flow.dtype, device=flow.device),
+        torch.arange(w, dtype=flow.dtype, device=flow.device),
+        indexing="ij",
+    )
+    x_src = xs.unsqueeze(0) + flow[:, 0]
+    y_src = ys.unsqueeze(0) + flow[:, 1]
+    ok = (x_src >= 0) & (x_src <= w - 1) & (y_src >= 0) & (y_src <= h - 1)
+    return ok.unsqueeze(1).to(flow.dtype)
