@@ -34,3 +34,45 @@ class SceneCutDetector:
 
     def reset(self):
         self.prev_frame = None
+
+def detect_cuts(frames, hard_thr=0.5, flash_return_thr=0.3, max_flash=3,
+                dissolve_gap=10, dissolve_thr=0.5):
+    """Offline detector for whole clips. Returns (cut_indices, flash_indices).
+    - hard cut: big jump between consecutive frames
+    - flash: a hard-looking jump that returns to the previous scene within max_flash frames
+    - dissolve: frame i differs a lot from frame i-dissolve_gap (and no cut/flash inside)
+    """
+    hists = [frame_histogram(f) for f in frames]
+    n = len(hists)
+
+    def d(i, j):
+        return cv2.compareHist(hists[i], hists[j], cv2.HISTCMP_BHATTACHARYYA)
+
+    cuts, flashes = [], []
+    i = 1
+    while i < n:
+        if d(i - 1, i) > hard_thr:
+            back = None
+            for k in range(i + 1, min(n, i + max_flash + 1)):
+                if d(i - 1, k) < flash_return_thr:
+                    back = k
+                    break
+            if back is not None:
+                flashes.extend(range(i, back))
+                i = back + 1
+                continue
+            cuts.append(i)
+        i += 1
+
+    dissolves = []
+    i = dissolve_gap
+    while i < n:
+        lo = i - dissolve_gap
+        blocked = any(lo < c <= i for c in cuts) or any(lo <= f <= i for f in flashes)
+        if not blocked and d(lo, i) > dissolve_thr:
+            dissolves.append(i)
+            i += 2 * dissolve_gap
+        else:
+            i += 1
+    return sorted(cuts + dissolves), flashes
+
