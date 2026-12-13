@@ -233,3 +233,113 @@ SALICON dataset preparation, initial EDA and
 preprocessing implementation are complete.
 
 Spatial model training has not started.
+## Spatial Model and Baseline Evaluation Update
+
+**Date:** December 13, 2026
+
+### Spatial Model Architecture
+
+| Parameter | Value |
+|---|---|
+| Encoder | MobileNetV3-Small |
+| Encoder parameters | 927,008 |
+| Decoder parameters | 87,441 |
+| Total parameters | 1,014,449 |
+| FP32 parameter memory | 3.87 MiB |
+| Input resolution | 192 × 256 |
+| Encoder feature shape | 576 × 6 × 8 |
+| Output resolution | 192 × 256 |
+| Device | Apple MPS |
+| Model-only inference latency | 7.63 ms |
+| Model-only FPS | 131.15 |
+
+Forward propagation, backward propagation, encoder gradients and decoder gradients have been successfully verified.
+
+The reported inference performance is measured on the development MacBook and does not represent end-to-end mobile deployment performance.
+
+### Loss Function
+
+The combined saliency loss includes KL divergence, correlation coefficient loss and mean squared error.
+
+All loss verification tests passed, including perfect, random, uniform, inverted and actual model predictions.
+
+### Evaluation Metrics
+
+The following evaluation metrics have been implemented and tested:
+
+- Pearson Correlation Coefficient (CC)
+- Similarity (SIM)
+- KL Divergence (KL)
+- Mean Squared Error (MSE)
+- Normalized Scanpath Saliency (NSS)
+- Fixation AUC (AUC-Judd)
+- Shuffled AUC (sAUC)
+
+### Fixation Annotation Analysis
+
+| Parameter | Training | Validation |
+|---|---:|---:|
+| Images analyzed | 10,000 | 5,000 |
+| Total fixation entries | 4,598,112 | 2,576,914 |
+| Mean fixations per image | 459.81 | 515.38 |
+| Invalid one-based coordinates | 0 | 0 |
+| Empty fixation files | 0 | 0 |
+
+SALICON fixation coordinates follow one-based (x, y) indexing and are converted to zero-based indexing for binary fixation map generation.
+
+The efficient validation fixation pool contains 2,564,787 entries and requires approximately 9.78 MiB of memory.
+
+### Full SALICON Baseline Evaluation
+
+All three baselines were evaluated on the complete SALICON validation split.
+
+- Validation images: 5,000
+- Evaluation records: 15,000
+- Random seed: 42
+- Evaluation time: 925.22 seconds
+
+| Metric | Uniform | Centre Bias | Untrained Model |
+|---|---:|---:|---:|
+| CC | 0.000000 | 0.557913 | -0.249939 |
+| SIM | 0.376023 | 0.551305 | 0.375988 |
+| KL | 1.197442 | 0.720958 | 1.197589 |
+| MSE | 0.187393 | 0.021863 | 0.149576 |
+| NSS | 0.000000 | 1.001833 | -0.479641 |
+| Fixation AUC | 0.500000 | 0.772478 | 0.373567 |
+| sAUC | 0.500000 | 0.506867 | 0.435415 |
+
+### Key Findings
+
+The centre-bias baseline outperforms the uniform and untrained-model baselines across all seven metrics.
+
+Despite achieving a conventional fixation AUC of 0.772478, the centre-bias baseline achieves a shuffled AUC of only 0.506867, which is close to chance performance.
+
+This demonstrates the importance of accounting for centre bias when evaluating image-specific saliency prediction.
+
+These results establish internal reference benchmarks for subsequent spatial model training. They are not official SALICON leaderboard results.
+
+### Current Status
+
+- Dataset preparation: Completed
+- Exploratory data analysis: Completed
+- Preprocessing: Completed
+- Dataset and DataLoader: Completed
+- Spatial model architecture: Completed
+- Loss implementation: Completed
+- Evaluation metrics: Completed
+- Fixation processing: Completed
+- Baseline evaluation: Completed
+- Spatial model training: Pending
+- Trained model evaluation: Pending
+- Temporal model integration: Pending
+
+### Next Steps
+
+1. Finalize training configuration.
+2. Implement training and validation loops.
+3. Implement checkpointing and experiment logging.
+4. Conduct three-epoch pilot training.
+5. Analyze pilot training results.
+6. Conduct full spatial model training.
+7. Evaluate the trained model against the established baselines.
+8. Prepare the trained spatial model for temporal integration.
