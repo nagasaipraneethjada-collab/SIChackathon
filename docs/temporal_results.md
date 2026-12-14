@@ -30,3 +30,12 @@ Notes: tol 0.02 was too loose to separate the variants, so 0.002 was used. Detec
 | (full, 7x7 memory warp, for reference) | 0.00068 | 0.00066 | 0.356 |
 
 Notes: a 56x56 recurrent map cuts flicker about 21% even without flow; flow adds about 10-20% more but CC is about 0.035 lower (possibly copying the previous map). Single seed, so not conclusive; seeds 1 and 2 pending.
+
+## Map warp, 3 seeds (0,1,2), mean of epochs 5-8
+
+| Variant | Val flicker | Val CC |
+|---|---|---|
+| map warp, flow on | 0.00055 | 0.342 |
+| map warp, flow off | 0.00073 | 0.364 |
+
+Flow lowers val flicker in 3/3 seeds (about 24% on average; train flicker about 11%) and lowers CC in 3/3 seeds (about 0.02). The earlier "recurrent map alone helps" claim from seed 0 did not hold across seeds. full (7x7 warp) was run with one seed only: 0.00068 / 0.356.
