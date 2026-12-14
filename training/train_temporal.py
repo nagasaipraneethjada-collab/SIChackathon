@@ -9,6 +9,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset, Subset
 
+from datasets.dhf1k import DHF1KClips
 from models.fake_backbone import TinyDecoder
 from models.mobilenet_backbone import MobileNetV3Backbone
 from models.temporal_saliency import TemporalSaliencyModel
@@ -17,6 +18,7 @@ from scene_detection.histogram_cut import SceneCutDetector
 from training.temporal_loss import temporal_consistency_loss
 
 FEAT_SIZE = 7     # backbone output size for a 224x224 input
+ABLATION = {"reset": "cuts", "flow": "on"}
 LOSS_SIZE = 56    # temporal loss runs at this size (cheaper to store and compute)
 
 
@@ -120,7 +122,13 @@ def step_losses(model, batch, device, lam):
     flows_loss = batch["flows_loss"].to(device)
     resets = batch["resets"].to(device)
 
-    sal = model(frames, flows_feat, resets)                    # (B, T, 1, H, W)
+    model_resets = resets
+    if ABLATION["reset"] == "none":
+        model_resets = torch.zeros_like(resets)
+    elif ABLATION["reset"] == "all":
+        model_resets = torch.ones_like(resets)
+    model_flows = torch.zeros_like(flows_feat) if ABLATION["flow"] == "off" else flows_feat
+    sal = model(frames, model_flows, model_resets)                    # (B, T, 1, H, W)
     b, t = sal.shape[:2]
     l_sal = F.binary_cross_entropy(sal, gt)                    # placeholder: swap for Person 1's loss
 
@@ -132,7 +140,13 @@ def step_losses(model, batch, device, lam):
         l_temp = l_temp + temporal_consistency_loss(small[:, k], small[:, k - 1],
                                                     flows_loss[:, k], resets[:, k])
     l_temp = l_temp / (t - 1)
-    return l_sal + lam * l_temp, l_sal, l_temp
+    with torch.no_grad():
+        pf = sal.flatten(0, 1).flatten(1)
+        gf = gt.flatten(0, 1).flatten(1)
+        pf = pf - pf.mean(1, keepdim=True)
+        gf = gf - gf.mean(1, keepdim=True)
+        cc = ((pf * gf).sum(1) / (pf.norm(dim=1) * gf.norm(dim=1) + 1e-8)).mean()
+    return l_sal + lam * l_temp, l_sal, l_temp, cc
 
 
 def run_epoch(model, loader, device, lam, opt=None, freeze_backbone=False):
@@ -140,18 +154,19 @@ def run_epoch(model, loader, device, lam, opt=None, freeze_backbone=False):
     model.train(train)
     if freeze_backbone:
         model.backbone.eval()
-    sal_sum, temp_sum, n = 0.0, 0.0, 0
+    sal_sum, temp_sum, cc_sum, n = 0.0, 0.0, 0.0, 0
     for batch in loader:
         with torch.set_grad_enabled(train):
-            loss, l_sal, l_temp = step_losses(model, batch, device, lam)
+            loss, l_sal, l_temp, cc = step_losses(model, batch, device, lam)
         if train:
             opt.zero_grad()
             loss.backward()
             opt.step()
         sal_sum += float(l_sal.detach())
         temp_sum += float(l_temp.detach())
+        cc_sum += float(cc)
         n += 1
-    return sal_sum / n, temp_sum / n
+    return sal_sum / n, temp_sum / n, cc_sum / n
 
 
 def main():
@@ -164,14 +179,32 @@ def main():
     parser.add_argument("--lam", type=float, default=1.0, help="weight of the temporal loss")
     parser.add_argument("--freeze-backbone", action="store_true")
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument("--dhf1k", default=None, help="DHF1K root, e.g. data/DHF1K (default: dummy data)")
+    parser.add_argument("--first-video", type=int, default=1)
+    parser.add_argument("--last-video", type=int, default=5)
+    parser.add_argument("--clip-step", type=int, default=1, help="use every k-th clip (faster CPU tests)")
+    parser.add_argument("--reset-mode", default="cuts", choices=["cuts", "none", "all"],
+                        help="ablation: when the memory is cleared (all = no memory at all)")
+    parser.add_argument("--flow", default="on", choices=["on", "off"],
+                        help="ablation: warp the memory with optical flow")
+    parser.add_argument("--tag", default="temporal", help="name for the saved checkpoint")
     args = parser.parse_args()
 
+    ABLATION["reset"], ABLATION["flow"] = args.reset_mode, args.flow
+    torch.manual_seed(0)
     device = pick_device()
     print("device:", device)
 
     # TODO: replace DummyClipDataset with Person 1's DHF1K clip dataset (same contract)
-    base = DummyClipDataset(args.clips, args.T)
-    data = FlowCachedDataset(base, args.cache_dir or f"cache/dummy_T{args.T}")
+    if args.dhf1k:
+        ids = list(range(args.first_video, args.last_video + 1))
+        base = DHF1KClips(args.dhf1k, ids, args.T)
+        base.items = base.items[::args.clip_step]
+        default_cache = f"cache/dhf1k_{args.first_video}-{args.last_video}_T{args.T}_s{args.clip_step}"
+    else:
+        base = DummyClipDataset(args.clips, args.T)
+        default_cache = f"cache/dummy_T{args.T}"
+    data = FlowCachedDataset(base, args.cache_dir or default_cache)
     n_val = max(1, len(data) // 5)
     train_set = Subset(data, range(0, len(data) - n_val))
     val_set = Subset(data, range(len(data) - n_val, len(data)))
@@ -188,17 +221,20 @@ def main():
     os.makedirs("checkpoints", exist_ok=True)
     best = float("inf")
     for ep in range(1, args.epochs + 1):
-        tr_sal, tr_temp = run_epoch(model, train_loader, device, args.lam, opt, args.freeze_backbone)
-        va_sal, va_temp = run_epoch(model, val_loader, device, args.lam, None, args.freeze_backbone)
+        tr_sal, tr_temp, tr_cc = run_epoch(model, train_loader, device, args.lam, opt, args.freeze_backbone)
+        va_sal, va_temp, va_cc = run_epoch(model, val_loader, device, args.lam, None, args.freeze_backbone)
         score = va_sal + args.lam * va_temp
         flag = ""
         if score < best:
             best = score
+            best_info = (ep, va_sal, va_temp, va_cc)
             torch.save({"model": model.state_dict(), "epoch": ep, "val": score},
-                       "checkpoints/temporal_best.pt")
+                       f"checkpoints/{args.tag}_best.pt")
             flag = "  <- saved"
         print(f"epoch {ep} | train sal {tr_sal:.4f} temp {tr_temp:.5f} | "
-              f"val sal {va_sal:.4f} temp {va_temp:.5f}{flag}")
+              f"val sal {va_sal:.4f} temp {va_temp:.5f} CC {va_cc:.3f}{flag}")
+
+    print(f"BEST epoch {best_info[0]}: val sal {best_info[1]:.4f} temp {best_info[2]:.5f} CC {best_info[3]:.3f}  [{args.tag}]")
 
 
 if __name__ == "__main__":
