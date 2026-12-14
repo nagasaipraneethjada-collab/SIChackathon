@@ -13,12 +13,13 @@ from datasets.dhf1k import DHF1KClips
 from models.fake_backbone import TinyDecoder
 from models.mobilenet_backbone import MobileNetV3Backbone
 from models.temporal_saliency import TemporalSaliencyModel
+from models.mapwarp_saliency import MapWarpSaliencyModel
 from motion.optical_flow import compute_flow, flow_to_tensor
 from scene_detection.histogram_cut import SceneCutDetector
 from training.temporal_loss import temporal_consistency_loss
 
 FEAT_SIZE = 7     # backbone output size for a 224x224 input
-ABLATION = {"reset": "cuts", "flow": "on"}
+ABLATION = {"reset": "cuts", "flow": "on", "mapwarp": "off"}
 LOSS_SIZE = 56    # temporal loss runs at this size (cheaper to store and compute)
 
 
@@ -128,7 +129,7 @@ def step_losses(model, batch, device, lam):
     elif ABLATION["reset"] == "all":
         model_resets = torch.ones_like(resets)
     model_flows = torch.zeros_like(flows_feat) if ABLATION["flow"] == "off" else flows_feat
-    sal = model(frames, model_flows, model_resets)                    # (B, T, 1, H, W)
+    sal = (model(frames, model_flows, model_resets, torch.zeros_like(flows_loss) if ABLATION["flow"] == "off" else flows_loss) if ABLATION["mapwarp"] == "on" else model(frames, model_flows, model_resets))                    # (B, T, 1, H, W)
     b, t = sal.shape[:2]
     l_sal = F.binary_cross_entropy(sal, gt)                    # placeholder: swap for Person 1's loss
 
@@ -188,10 +189,13 @@ def main():
     parser.add_argument("--flow", default="on", choices=["on", "off"],
                         help="ablation: warp the memory with optical flow")
     parser.add_argument("--tag", default="temporal", help="name for the saved checkpoint")
+    parser.add_argument("--map-warp", default="off", choices=["on", "off"], help="decoder at 56x56 sees the flow-warped previous map")
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
     ABLATION["reset"], ABLATION["flow"] = args.reset_mode, args.flow
-    torch.manual_seed(0)
+    ABLATION["mapwarp"] = args.map_warp
+    torch.manual_seed(args.seed)
     device = pick_device()
     print("device:", device)
 
@@ -213,6 +217,8 @@ def main():
 
     model = TemporalSaliencyModel(MobileNetV3Backbone(pretrained=True), TinyDecoder(32),
                                   feat_ch=576, hid_ch=32).to(device)
+    if args.map_warp == "on":
+        model = MapWarpSaliencyModel(MobileNetV3Backbone(pretrained=True), feat_ch=576, hid_ch=32).to(device)
     if args.freeze_backbone:
         for prm in model.backbone.parameters():
             prm.requires_grad = False

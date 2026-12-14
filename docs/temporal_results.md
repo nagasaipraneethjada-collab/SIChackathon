@@ -20,3 +20,13 @@ Notes: single seed, 10 validation videos, GPU runs are not exactly repeatable (C
 | Without reset | 10, 12, 34; never recovered within 60 frames in 5/8 pairs |
 
 Notes: tol 0.02 was too loose to separate the variants, so 0.002 was used. Detector found all 8 cuts at frame 60 (hard cuts only); extra detections at 63, 82, 3 inside single videos are unchecked. 8 pairs, one model.
+
+## Map-level warp (decoder at 56x56 sees the flow-warped previous map), seed 0, mean of epochs 5-8
+
+| Variant | Val flicker | Train flicker | Val CC |
+|---|---|---|---|
+| map warp, flow on | 0.00043 | 0.00047 | 0.326 |
+| map warp, flow off (control) | 0.00054 | 0.00052 | 0.361 |
+| (full, 7x7 memory warp, for reference) | 0.00068 | 0.00066 | 0.356 |
+
+Notes: a 56x56 recurrent map cuts flicker about 21% even without flow; flow adds about 10-20% more but CC is about 0.035 lower (possibly copying the previous map). Single seed, so not conclusive; seeds 1 and 2 pending.
