@@ -1,0 +1,83 @@
+{
+    "model_name": "spatial_mobilenetv3_v1",
+    "encoder": "MobileNetV3-Small",
+    "training_dataset": "SALICON 2017",
+    "training_images": 10000,
+    "validation_images": 5000,
+    "checkpoint_epoch": 15,
+    "best_validation_loss": 0.4237279128074646,
+    "precision": "float32",
+    "export_device": "cpu",
+    "pytorch_version": "2.15.0",
+    "total_parameters": 1014449,
+    "encoder_parameters": 927008,
+    "decoder_parameters": 87441,
+    "input_shape": [
+        "B",
+        3,
+        192,
+        256
+    ],
+    "encoder_output_shape": [
+        "B",
+        576,
+        6,
+        8
+    ],
+    "output_shape": [
+        "B",
+        1,
+        192,
+        256
+    ],
+    "preprocessing": {
+        "color_mode": "RGB",
+        "resize": [
+            192,
+            256
+        ],
+        "interpolation": "bilinear",
+        "antialias": true,
+        "pixel_range_before_normalization": [
+            0,
+            1
+        ],
+        "mean": [
+            0.485,
+            0.456,
+            0.406
+        ],
+        "std": [
+            0.229,
+            0.224,
+            0.225
+        ]
+    },
+    "output_activation": "sigmoid",
+    "output_range": [
+        0,
+        1
+    ],
+    "verification": {
+        "samples": 8,
+        "full_model_max_difference": 0.0,
+        "modular_model_max_difference": 0.0
+    },
+    "files": {
+        "spatial_model_v1.pth": {
+            "size_bytes": 4199673,
+            "size_mb": 4.199673,
+            "sha256": "4269c9361cbfb1f8d4325e6dcc9ec6ccf121ecb2da9be92c338bd1e5ef8d88c1"
+        },
+        "spatial_encoder_v1.pth": {
+            "size_bytes": 3830833,
+            "size_mb": 3.830833,
+            "sha256": "57e7f1a0d7b97a6c766be0826f6ed5c1bb0e20f3a7f125ade344ae5b7a1b178d"
+        },
+        "spatial_decoder_v1.pth": {
+            "size_bytes": 367749,
+            "size_mb": 0.367749,
+            "sha256": "5ec423ee7a3ae4324ac4f2d6ac7d6b58de75285a3e54fe9cec827a28a9a6399c"
+        }
+    }
+}

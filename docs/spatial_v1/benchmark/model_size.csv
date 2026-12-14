@@ -1,0 +1,2 @@
+total_parameters,encoder_parameters,decoder_parameters,parameter_size_mib,buffer_size_mib,weights_size_mib,weights_size_mb,checkpoint_size_mib
+1014449,927008,87441,3.8698158264160156,0.05005645751953125,4.013800621032715,4.208775,11.90405559539795

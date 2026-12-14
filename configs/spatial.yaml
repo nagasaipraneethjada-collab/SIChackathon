@@ -1,0 +1,100 @@
+
+# Spatial Saliency Model Configuration
+# SALICON 2017 Pretraining
+
+experiment:
+  name: spatial_mobilenetv3_v1
+  seed: 42
+
+dataset:
+  name: SALICON
+  metadata_path: results/eda_salicon/salicon_metadata.csv
+  train_split: train
+  val_split: val
+
+  image_height: 192
+  image_width: 256
+
+  original_height: 480
+  original_width: 640
+
+  augmentation: false
+
+model:
+  encoder: mobilenet_v3_small
+  pretrained: true
+  freeze_encoder: false
+
+  input_channels: 3
+  encoder_channels: 576
+  output_channels: 1
+
+training:
+  device: auto
+  precision: float32
+
+  batch_size: 8
+  num_workers: 0
+
+  pilot_epochs: 3
+  epochs: 25
+
+  optimizer: adamw
+
+  encoder_lr: 0.00001
+  decoder_lr: 0.0001
+
+  weight_decay: 0.0001
+
+  gradient_clip: 1.0
+
+loss:
+  kl_weight: 1.0
+  cc_weight: 1.0
+  mse_weight: 0.5
+
+scheduler:
+  name: reduce_on_plateau
+  mode: min
+  factor: 0.5
+  patience: 2
+  min_lr: 0.0000001
+
+early_stopping:
+  enabled: true
+  patience: 5
+  min_delta: 0.0001
+
+validation:
+  monitor: val_loss
+  mode: min
+
+  metrics:
+    - cc
+    - sim
+    - kl
+    - mse
+
+  final_metrics:
+    - cc
+    - sim
+    - kl
+    - mse
+    - nss
+    - fixation_auc
+    - sauc
+
+checkpoint:
+  directory: checkpoints/spatial_v1
+  save_best: true
+  save_last: true
+
+logging:
+  directory: results/spatial_v1
+  tensorboard: true
+  log_interval: 50
+
+evaluation:
+  fixation_pool_split: val
+  sauc_repetitions: 10
+  seed: 42
