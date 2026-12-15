@@ -39,3 +39,12 @@ Notes: a 56x56 recurrent map cuts flicker about 21% even without flow; flow adds
 | map warp, flow off | 0.00073 | 0.364 |
 
 Flow lowers val flicker in 3/3 seeds (about 24% on average; train flicker about 11%) and lowers CC in 3/3 seeds (about 0.02). The earlier "recurrent map alone helps" claim from seed 0 did not hold across seeds. full (7x7 warp) was run with one seed only: 0.00068 / 0.356.
+
+## full (7x7) vs map warp + flow, 3 seeds, mean of epochs 5-8
+
+| Design | Val flicker | Train flicker | Val CC |
+|---|---|---|---|
+| full (7x7) | 0.00064 | 0.00062 | 0.360 |
+| map warp + flow | 0.00055 | 0.00051 | 0.342 |
+
+Map warp has lower train flicker in 3/3 seeds, but on validation only seed 0 shows a clear gain (seeds 1 and 2 about 2-3% lower), and CC is lower in 3/3 seeds. Net: small, uncertain gain at a small accuracy cost. Both designs reduce flicker about 54% versus frame-by-frame.
