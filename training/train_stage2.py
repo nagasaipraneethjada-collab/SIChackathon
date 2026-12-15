@@ -39,6 +39,7 @@ def step(model, crit, batch, dev, lam, reset_mode, flow_on):
     l_sal, _ = crit(sf, gf)                                       # Person 1's KL + CC + MSE
     small = F.interpolate(sf, size=LOSS_HW, mode="bilinear", align_corners=False)
     small = small.view(b, t, 1, *LOSS_HW)
+    small = small / (small.mean(dim=(2, 3, 4), keepdim=True) + 1e-6)   # scale-free: dimming no longer lowers the loss
     l_temp = 0
     for k in range(1, t):
         l_temp = l_temp + temporal_consistency_loss(small[:, k], small[:, k - 1], fl[:, k], rs[:, k])
