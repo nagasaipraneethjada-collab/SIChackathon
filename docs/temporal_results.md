@@ -60,3 +60,16 @@ Map warp has lower train flicker in 3/3 seeds, but on validation only seed 0 sho
 | no_temporal_loss | 0.1524 | 0.353 | 2.612 |
 
 Notes: the first stage-2 run used an absolute-difference temporal loss and the model "won" by dimming its maps (8x lower mean brightness); that result was retracted. The temporal error is now computed on maps divided by their own mean. Flow was lower in 8/8 epochs vs no_flow. Single seed, 10 validation videos. Cut recovery not yet tested on this model.
+
+## Brightness check and cut recovery, stage 2 (DHF1K videos 41-50 for recovery)
+
+Brightness/contrast of the new full model (lam 5) matches Person 1's spatial model (mean 0.048 vs 0.066, std 0.112 vs 0.111), scale-free flicker 0.050 vs 0.111 (-55%), CC 0.384: the gain is not from flat maps. Flow: 0.050 vs 0.064 without flow (-22%).
+
+Cut recovery (192x256, per-frame normalised maps, cut at frame 60, 3 matching frames in a row):
+
+| | tol 0.05 | tol 0.02 |
+|---|---|---|
+| with reset | 0 frames, 8/8 | 0 in 7/8, 20 in one pair (44+45), mean 2.5 |
+| without reset | never recovered 8/8 | never recovered 8/8 |
+
+The 20-frame pair is unexplained. Result is largely by construction (reset zeroes memory) and depends on the cut detector finding the cut.
