@@ -22,6 +22,7 @@ class DHF1KClips(Dataset):
 
     def __init__(self, root, video_ids, T=8, size=224, stride=None):
         self.root, self.T, self.size = root, T, size
+        self.hw = (size, size) if isinstance(size, int) else tuple(size)   # (height, width)
         stride = stride or T
         self.items = []
         self.frame_counts = {}
@@ -52,7 +53,7 @@ class DHF1KClips(Dataset):
         m = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
         if m is None:
             raise FileNotFoundError(path)
-        m = cv2.resize(m, (self.size, self.size), interpolation=cv2.INTER_AREA)
+        m = cv2.resize(m, (self.hw[1], self.hw[0]), interpolation=cv2.INTER_AREA)
         return m.astype(np.float32)[None] / 255.0
 
     def __getitem__(self, i):
@@ -65,7 +66,7 @@ class DHF1KClips(Dataset):
             if not ok:
                 cap.release()
                 raise RuntimeError(f"could not read frame {start + t} of video {vid}")
-            f = cv2.resize(f, (self.size, self.size), interpolation=cv2.INTER_AREA)
+            f = cv2.resize(f, (self.hw[1], self.hw[0]), interpolation=cv2.INTER_AREA)
             frames.append(f[..., ::-1])
             gts.append(self._read_map(vid, start + t + 1))
         cap.release()
