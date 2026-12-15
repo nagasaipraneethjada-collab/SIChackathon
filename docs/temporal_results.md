@@ -48,3 +48,15 @@ Flow lowers val flicker in 3/3 seeds (about 24% on average; train flicker about 
 | map warp + flow | 0.00055 | 0.00051 | 0.342 |
 
 Map warp has lower train flicker in 3/3 seeds, but on validation only seed 0 shows a clear gain (seeds 1 and 2 about 2-3% lower), and CC is lower in 3/3 seeds. Net: small, uncertain gain at a small accuracy cost. Both designs reduce flicker about 54% versus frame-by-frame.
+
+## Stage 2 on Person 1 spatial model (DHF1K videos 1-50, scale-free temporal loss, lam 5, mean of epochs 5-8)
+
+| Variant | Scale-free flicker | CC | Spatial loss |
+|---|---|---|---|
+| spatial model only | 0.1114 | 0.357 | 2.557 |
+| full | 0.0540 | 0.362 | 2.630 |
+| no_flow | 0.0666 | 0.363 | 2.653 |
+| no_memory | 0.1357 | 0.385 | 2.426 |
+| no_temporal_loss | 0.1524 | 0.353 | 2.612 |
+
+Notes: the first stage-2 run used an absolute-difference temporal loss and the model "won" by dimming its maps (8x lower mean brightness); that result was retracted. The temporal error is now computed on maps divided by their own mean. Flow was lower in 8/8 epochs vs no_flow. Single seed, 10 validation videos. Cut recovery not yet tested on this model.
