@@ -30,7 +30,10 @@ variants = [("spatial only", None, "cuts", True),
             ("no_temp_loss", "checkpoints/s2_nolam_best.pt", "cuts", True),
             ("no_flow", "checkpoints/s2_noflow_best.pt", "cuts", False),
             ("scalefree l1", "checkpoints/s2n_l1_best.pt", "cuts", True),
-            ("scalefree l5", "checkpoints/s2n_l5_best.pt", "cuts", True)]
+            ("scalefree l5", "checkpoints/s2n_l5_best.pt", "cuts", True),
+            ("s2n no_memory", "checkpoints/s2n_nomem_best.pt", "all", True),
+            ("s2n no_flow", "checkpoints/s2n_noflow_best.pt", "cuts", False),
+            ("s2n no_loss", "checkpoints/s2n_nolam_best.pt", "cuts", True)]
 gt_m = gt_s = 0.0
 first = True
 for name, ck, rmode, fon in variants:

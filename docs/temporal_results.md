@@ -83,3 +83,6 @@ The 20-frame pair is unexplained. Result is largely by construction (reset zeroe
 | no_flow | 0.0664 | 0.377 |
 
 Flow lowers flicker in 3/3 seeds (17-22%, mean 19%) with no reliable CC change. Full model: 52% less flicker than the spatial model alone. Best validation CC occurs at epoch 1-3 in every run and decays afterwards (overfitting on 50 videos): use early stopping or more data.
+
+## Spatial model on DHF1K (39 frames, videos 41-50)
+Preprocessing parity (her PIL resize vs our cv2 INTER_AREA): predictions CC 0.998 with each other, CC vs ground truth 0.345 vs 0.348, so no effect. Blurring predictions: 0.348 -> 0.350, no gain. Average-of-training-maps baseline 0.310 vs her model 0.348. Conclusion: low DHF1K CC is domain shift (SALICON images -> video), not a preprocessing bug. Next: fine-tune on DHF1K.
