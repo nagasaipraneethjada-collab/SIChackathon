@@ -73,3 +73,13 @@ Cut recovery (192x256, per-frame normalised maps, cut at frame 60, 3 matching fr
 | without reset | never recovered 8/8 | never recovered 8/8 |
 
 The 20-frame pair is unexplained. Result is largely by construction (reset zeroes memory) and depends on the cut detector finding the cut.
+
+## Stage 2, 3 seeds (0,1,2), lam 5, mean of epochs 5-8
+
+| Variant | Val scale-free flicker | Val CC |
+|---|---|---|
+| spatial model only | 0.1114 | 0.357 |
+| full (flow on) | 0.0537 | 0.367 |
+| no_flow | 0.0664 | 0.377 |
+
+Flow lowers flicker in 3/3 seeds (17-22%, mean 19%) with no reliable CC change. Full model: 52% less flicker than the spatial model alone. Best validation CC occurs at epoch 1-3 in every run and decays afterwards (overfitting on 50 videos): use early stopping or more data.
