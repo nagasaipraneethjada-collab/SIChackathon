@@ -86,3 +86,12 @@ Flow lowers flicker in 3/3 seeds (17-22%, mean 19%) with no reliable CC change. 
 
 ## Spatial model on DHF1K (39 frames, videos 41-50)
 Preprocessing parity (her PIL resize vs our cv2 INTER_AREA): predictions CC 0.998 with each other, CC vs ground truth 0.345 vs 0.348, so no effect. Blurring predictions: 0.348 -> 0.350, no gain. Average-of-training-maps baseline 0.310 vs her model 0.348. Conclusion: low DHF1K CC is domain shift (SALICON images -> video), not a preprocessing bug. Next: fine-tune on DHF1K.
+
+## Final: trained on DHF1K videos 1-600, evaluated on official validation videos 601-700 (1873 clips)
+
+| | CC | SIM | KL | Scale-free flicker |
+|---|---|---|---|---|
+| spatial model only (Person 1) | 0.372 | 0.268 | 1.888 | 0.1192 |
+| with temporal module | 0.418 | 0.311 | 1.722 | 0.0404 |
+
+Flicker -66%, CC +0.046. Cut recovery on 8 stitched pairs from videos 601-616: 0 frames with reset (8/8, tol 0.05 and 0.02), never recovered without reset (8/8). Hard cuts only. Not yet compared against TASED-Net.

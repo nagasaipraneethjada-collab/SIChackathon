@@ -46,7 +46,7 @@ def run(frames_bgr, resets):
         s = model(x, fl, r.to(dev))[0].cpu()                   # (T,1,H,W)
     return s / (s.mean(dim=(1, 2, 3), keepdim=True) + 1e-6)    # scale-free
 
-pairs = [(41, 42), (43, 44), (45, 46), (47, 48), (49, 50), (42, 43), (44, 45), (46, 47)]
+pairs = [(601, 602), (603, 604), (605, 606), (607, 608), (609, 610), (611, 612), (613, 614), (615, 616)]
 rows = {t: [] for t in a.tols}
 for va, vb in pairs:
     A, B = read(va, a.n), read(vb, a.n)
