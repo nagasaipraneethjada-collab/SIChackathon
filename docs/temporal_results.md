@@ -95,3 +95,6 @@ Preprocessing parity (her PIL resize vs our cv2 INTER_AREA): predictions CC 0.99
 | with temporal module | 0.418 | 0.311 | 1.722 | 0.0404 |
 
 Flicker -66%, CC +0.046. Cut recovery on 8 stitched pairs from videos 601-616: 0 frames with reset (8/8, tol 0.05 and 0.02), never recovered without reset (8/8). Hard cuts only. Not yet compared against TASED-Net.
+
+## Reframe demo (20 official val videos, 601-620)
+Jitter px/frame: spatial 8.51, spatial+smoothing 2.18, temporal 2.11, temporal+smoothing 0.78. Tracking error px: 55.6 / 52.4 / 52.8 / 52.1 (no real difference). Only video 614 has cuts. Claim: stable crop without post-processing; tracking accuracy unchanged.
