@@ -98,3 +98,8 @@ Flicker -66%, CC +0.046. Cut recovery on 8 stitched pairs from videos 601-616: 0
 
 ## Reframe demo (20 official val videos, 601-620)
 Jitter px/frame: spatial 8.51, spatial+smoothing 2.18, temporal 2.11, temporal+smoothing 0.78. Tracking error px: 55.6 / 52.4 / 52.8 / 52.1 (no real difference). Only video 614 has cuts. Claim: stable crop without post-processing; tracking accuracy unchanged.
+
+## Final, 3 seeds (600 videos, official val 601-700, 1873 clips)
+Spatial only: CC 0.372, SIM 0.268, KL 1.888, flicker 0.1192.
+Temporal module, seeds 0/1/2: CC 0.418/0.424/0.416, SIM 0.311/0.319/0.313, KL 1.722/1.696/1.746, flicker 0.0404/0.0399/0.0381.
+Mean: CC 0.419, SIM 0.314, KL 1.721, flicker 0.0395 (-66.9% vs spatial only; range -66.1% to -68.0%). CC gain +0.044 to +0.053 in every seed.
