@@ -343,7 +343,7 @@ class EvaluationResult:
         default_factory=dict
     )
 
-    
+
     def validate_complete(self):
         """Validate complete frame and transition coverage."""
 
@@ -546,8 +546,8 @@ class EvaluationResult:
                     f"Duplicate transition record: {identity}"
                 )
 
-            
-            
+
+
             observed_transitions.add(identity)
 
         if observed_transitions != expected_transitions:
@@ -573,4 +573,3 @@ class EvaluationResult:
         validate_fixation_pool_coverage(self)
 
         return self
-  
