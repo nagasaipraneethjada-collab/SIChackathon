@@ -5,6 +5,10 @@ import numpy as np
 import torch
 import yaml
 
+from evaluation.video.runner_config import (
+    validate_runner_settings,
+)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -437,6 +441,14 @@ def validate_config(config, check_weights=True):
         bool(config["output"]["directory"]),
         "Output directory must be specified."
     )
+
+    # Shared runner and metric protocol settings
+    try:
+        validate_runner_settings(config)
+    except TypeError as exc:
+        raise ValueError(
+            f"Invalid runner configuration: {exc}"
+        ) from exc
 
     return config
 
