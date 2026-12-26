@@ -16,6 +16,7 @@ ap.add_argument("--first-video", type=int, default=601)
 ap.add_argument("--last-video", type=int, default=700)
 ap.add_argument("--clip-step", type=int, default=4)
 ap.add_argument("--T", type=int, default=8)
+ap.add_argument("--bs", type=int, default=2)
 a = ap.parse_args()
 
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -24,7 +25,7 @@ base.items = base.items[::a.clip_step]
 data = Stage2Clips(base, f"cache/s2eval_{a.first_video}-{a.last_video}_T{a.T}_s{a.clip_step}")
 for i in tqdm(range(len(data)), desc="caching flow"):
     data[i]
-loader = DataLoader(data, batch_size=2)
+loader = DataLoader(data, batch_size=a.bs)
 print("clips:", len(data))
 
 def load(ckpt):
