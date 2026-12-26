@@ -106,3 +106,6 @@ Mean: CC 0.419, SIM 0.314, KL 1.721, flicker 0.0395 (-66.9% vs spatial only; ran
 
 ## v2 (32-frame training), continuous full-video evaluation, seed 0, videos 601-700, 60273 frames
 Spatial only / v1 / v2: CC 0.3707 / 0.3544 / 0.4123; SIM 0.2679 / 0.2308 / 0.2812; KL 1.887 / 1.973 / 1.745; normalized MC error 0.1148 / 0.0412 / 0.0395; raw MC error 0.0073 / 0.0013 / 0.0023. v2 fixes the long-sequence drift of v1. Seeds 1 and 2 pending. Design choice made on the validation videos.
+
+## v2 (32-frame training), continuous full-video evaluation, seed 0, videos 601-700, 60273 frames
+Spatial only / v1 / v2: CC 0.3707 / 0.3544 / 0.4123; SIM 0.2679 / 0.2308 / 0.2812; KL 1.887 / 1.973 / 1.745; normalized MC error 0.1148 / 0.0412 / 0.0395; raw MC error 0.0073 / 0.0013 / 0.0023. v2 fixes the long-sequence drift of v1. Seeds 1 and 2 pending. Design choice made on the validation videos.
