@@ -281,6 +281,10 @@ def run_evaluation(
     runtime_metadata = {
         "status": "completed",
 
+        "recurrent_reset": (
+            engine_metadata["recurrent_reset"]
+        ),
+
         "initialization_seconds": (
             initialization_seconds
         ),

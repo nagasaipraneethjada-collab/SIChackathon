@@ -32,6 +32,7 @@ class RunnerSettings:
 
     scene_cut_recovery_enabled: bool
     max_frames_per_video: int | None
+    reset_every_frames: int | None = None
 
     @property
     def frame_metric_names(self):
@@ -109,6 +110,9 @@ class RunnerSettings:
             ),
             max_frames_per_video=(
                 config["dataset"]["max_frames_per_video"]
+            ),
+            reset_every_frames=(
+                config["inference"].get("reset_every_frames")
             ),
         )
 

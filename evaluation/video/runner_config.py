@@ -1,6 +1,10 @@
 """Validation of shared video evaluation runner settings."""
 
 import math
+
+from evaluation.video.reset_policy import (
+    validate_reset_interval,
+)
 from numbers import Real
 
 from evaluation.video.temporal_metrics import (
@@ -47,6 +51,10 @@ def validate_names(names, supported, label):
 
 def validate_runner_settings(config):
     """Validate runner parameters, including disabled metrics."""
+
+    validate_reset_interval(
+        config["inference"].get("reset_every_frames")
+    )
 
     motion = config.get("motion")
 

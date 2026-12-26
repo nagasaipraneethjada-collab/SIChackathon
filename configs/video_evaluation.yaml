@@ -62,6 +62,7 @@ inference:
   precision: float32
   batch_size: 1
   continuous_video: true
+  reset_every_frames: null
   reset_at_video_start: true
   use_inference_mode: true
 

@@ -2,6 +2,10 @@
 """Continuous shared-motion multi-model inference."""
 
 from dataclasses import dataclass
+
+from evaluation.video.reset_policy import (
+    RecurrentResetPolicy,
+)
 from collections.abc import Mapping
 
 from evaluation.video.contracts import (
@@ -40,6 +44,8 @@ class InferenceStep:
     previous_frame: FrameSample | None
 
     previous_predictions: dict[str, PredictionSample]
+
+    recurrent_reset_reason: str | None = None
 
     @property
     def has_previous_frame(self):
@@ -121,6 +127,15 @@ class ContinuousInferenceEngine:
 
         self.motion_processor = motion_processor
 
+        self.reset_policy = RecurrentResetPolicy(
+            settings.reset_every_frames
+        )
+
+        self.has_stateful_models = any(
+            model.stateful
+            for model in self.models.values()
+        )
+
         self.reset()
 
     def reset(self):
@@ -128,6 +143,8 @@ class ContinuousInferenceEngine:
         """Reset all state before a new evaluation run."""
 
         self.motion_processor.reset()
+
+        self.reset_policy.reset()
 
         for model in self.models.values():
 
@@ -274,9 +291,21 @@ class ContinuousInferenceEngine:
 
             motion.validate_against(updated_frame)
 
+            reset_reason = (
+                self.reset_policy.reason(updated_frame)
+                if self.has_stateful_models
+                else None
+            )
+
             predictions = {}
 
             for name, model in self.models.items():
+
+                if (
+                    reset_reason == "periodic"
+                    and model.stateful
+                ):
+                    model.adapter.reset_recurrent_state()
 
                 prediction = model.predict(
                     updated_frame,
@@ -297,12 +326,19 @@ class ContinuousInferenceEngine:
 
             self.progress.observe(updated_frame)
 
+            if self.has_stateful_models:
+                self.reset_policy.observe(
+                    updated_frame,
+                    reset_reason,
+                )
+
             step = InferenceStep(
                 frame=updated_frame,
                 motion=motion,
                 predictions=predictions,
                 previous_frame=previous_frame,
                 previous_predictions=previous_predictions,
+                recurrent_reset_reason=reset_reason,
             )
 
             self.previous_frame = updated_frame
@@ -362,4 +398,9 @@ class ContinuousInferenceEngine:
                 for name, model in self.models.items()
             },
             "motion": self.motion_processor.metadata(),
+
+            "recurrent_reset": {
+                **self.reset_policy.metadata(),
+                "has_stateful_models": self.has_stateful_models,
+            },
         }

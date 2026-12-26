@@ -344,6 +344,11 @@ class TemporalInferenceAdapter:
         self.previous_video_id = None
         self.previous_frame_index = None
 
+    def reset_recurrent_state(self):
+        """Discard recurrent memory without resetting frame identity."""
+
+        self.hidden_state = None
+
     def _validate_sequence(self, frame):
 
         if self.previous_video_id is None:
