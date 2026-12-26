@@ -50,13 +50,24 @@ CHECKPOINTS = {
 }
 
 
+CHECKPOINTS["v2_seed0"] = (
+    "temporal_spatial_v2_seed0.pth",
+    "93fe50c227514b403e0d7077b4ac6fc42f2b4b3ff9d551d629da78e28dd5ae2a",
+    2,
+)
+
+
 class TestTrainedCheckpoints(unittest.TestCase):
 
     def checkpoint(self, seed):
 
         filename, digest, epoch = CHECKPOINTS[seed]
 
-        path = WEIGHTS / filename
+        path = (
+            ROOT / "checkpoints/temporal_v2" / filename
+            if seed == "v2_seed0"
+            else WEIGHTS / filename
+        )
 
         if not path.is_file():
 
@@ -266,6 +277,14 @@ class TestTrainedCheckpoints(unittest.TestCase):
             metadata["weights_sha256"],
             CHECKPOINTS[seed][1],
         )
+
+    def test_v2_seed0_checkpoint(self):
+
+        self.verify_checkpoint("v2_seed0")
+
+    def test_v2_seed0_inference(self):
+
+        self.verify_inference("v2_seed0")
 
     def test_seed0_checkpoint(self):
 
