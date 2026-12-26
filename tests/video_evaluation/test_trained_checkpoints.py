@@ -57,6 +57,20 @@ CHECKPOINTS["v2_seed0"] = (
 )
 
 
+CHECKPOINTS["v2_seed1"] = (
+    "temporal_spatial_v2_seed1.pth",
+    "38603081740b8c490eac7408f0a093c1a99151065e40fb6b4eb53f794ab05590",
+    2,
+)
+
+
+CHECKPOINTS["v2_seed2"] = (
+    "temporal_spatial_v2_seed2.pth",
+    "55c88b273d90d080f62f6a48cae04866f0e7529d427d2dec8526c0b3daa61cda",
+    2,
+)
+
+
 class TestTrainedCheckpoints(unittest.TestCase):
 
     def checkpoint(self, seed):
@@ -65,7 +79,7 @@ class TestTrainedCheckpoints(unittest.TestCase):
 
         path = (
             ROOT / "checkpoints/temporal_v2" / filename
-            if seed == "v2_seed0"
+            if isinstance(seed, str) and seed.startswith("v2_seed")
             else WEIGHTS / filename
         )
 
@@ -285,6 +299,18 @@ class TestTrainedCheckpoints(unittest.TestCase):
     def test_v2_seed0_inference(self):
 
         self.verify_inference("v2_seed0")
+
+    def test_v2_seed1_checkpoint(self):
+        self.verify_checkpoint("v2_seed1")
+
+    def test_v2_seed1_inference(self):
+        self.verify_inference("v2_seed1")
+
+    def test_v2_seed2_checkpoint(self):
+        self.verify_checkpoint("v2_seed2")
+
+    def test_v2_seed2_inference(self):
+        self.verify_inference("v2_seed2")
 
     def test_seed0_checkpoint(self):
 

@@ -171,9 +171,9 @@ Preserve all V1 results.
 V2 synthetic inference validation does not establish
 improved full-video accuracy or temporal stability.
 
-Full continuous DHF1K evaluation is pending.
+At initial seed-0 integration, full continuous DHF1K evaluation was pending.
 
-Seeds 1 and 2 are pending.
+Seeds 1 and 2 were pending at initial integration. See Section 10 for the completed integration.
 
 Reported clip-based diagnostic results are not
 directly interchangeable with continuous evaluation.
@@ -181,5 +181,108 @@ directly interchangeable with continuous evaluation.
 No final accuracy or temporal-error improvement
 is claimed until the official results are verified.
 
-Periodic reset experiments remain available but
-are deprioritized pending V2 continuous results.
+Periodic reset experiments remain available but are no longer planned for the current evaluation.
+
+
+## 10. Three-seed integration
+
+Updated: 2026-12-27
+
+Person 2 reported successful V2 seed-0 continuous
+evaluation and resolution of long-sequence drift.
+Numerical result verification remains pending.
+
+The K=16 and K=32 periodic reset experiments are
+no longer planned. Their implementation is retained.
+
+### Checkpoint provenance
+
+Source branch: feature/temporal-model
+
+Pinned source commit:
+2074fa838fdaa9ed59704ecbf58a2b514a8e2587
+
+The original V2 seed-0 checkpoint is unchanged.
+
+Seed 1:
+
+- Source: docs/temporal_v2/weights/temporal_spatial_v2_seed1.pth
+- Local: checkpoints/temporal_v2/temporal_spatial_v2_seed1.pth
+- Size: 5405927 bytes
+- SHA-256: 38603081740b8c490eac7408f0a093c1a99151065e40fb6b4eb53f794ab05590
+- Best epoch: 2
+- Internal validation score: 2.3306289582899256
+
+Seed 2:
+
+- Source: docs/temporal_v2/weights/temporal_spatial_v2_seed2.pth
+- Local: checkpoints/temporal_v2/temporal_spatial_v2_seed2.pth
+- Size: 5405927 bytes
+- SHA-256: 55c88b273d90d080f62f6a48cae04866f0e7529d427d2dec8526c0b3daa61cda
+- Best epoch: 2
+- Internal validation score: 2.340815448072941
+
+### Compatibility validation
+
+Both new checkpoints passed:
+
+- Source and local SHA-256 verification
+- Strict checkpoint loading
+- Architecture key, shape and dtype verification
+- Finite tensor verification
+- Exact equality of all 284 spatial tensors
+- Hidden channel count: 64
+- Model parameter count: 1310193
+- Frozen inference parameters
+- Distinct temporal weights across seeds
+- End-to-end synthetic inference
+
+### Official configurations
+
+- configs/video_evaluation_official_v2_seed0.yaml
+- configs/video_evaluation_official_v2_seed1.yaml
+- configs/video_evaluation_official_v2_seed2.yaml
+
+Seeds 1 and 2 differ from the seed-0 configuration
+only in experiment identity and checkpoint path.
+
+All three configurations use continuous inference,
+with periodic resets disabled and video-start and
+scene-cut resets enabled.
+
+All other evaluation settings remain identical.
+
+### Regression validation
+
+- Integration checks: 54 passed
+- Trained checkpoint tests: 12 passed
+- Full regression tests: 536
+- Passed: 535
+- Failed: 0
+- Skipped: 1 (CUDA unavailable)
+- Regression duration: 106.958 seconds
+- Python compilation: PASS
+- Configuration dry runs: PASS
+- Git diff check: PASS
+
+No production inference code changes were required.
+
+### Full evaluation commands
+
+```bash
+python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed1.yaml --device auto --run-id official_v2_seed1 --progress-every 500
+
+python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed2.yaml --device auto --run-id official_v2_seed2 --progress-every 500
+```
+
+Output directories:
+
+- results/common_evaluation/official_v2_dhf1k/official_v2_seed1
+- results/common_evaluation/official_v2_dhf1k/official_v2_seed2
+
+Existing seed-0 and V1 results must be preserved.
+
+Full evaluation of seeds 1 and 2 and independent
+verification of all three V2 result sets remain pending.
+Synthetic validation establishes compatibility,
+not real-world performance improvement.
