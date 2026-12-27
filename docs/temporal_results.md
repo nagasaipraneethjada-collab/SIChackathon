@@ -115,3 +115,6 @@ Spatial only / v2 mean (std): CC 0.3707 / 0.4077 (0.0041) = +10.0%; KL 1.887 / 1
 
 ## Cut recovery, v2 model (seed 0), 8 stitched pairs (601+602 ... 615+616), cut at frame 60
 With reset: 0 frames, never recovered 0/8, at tolerances 0.05 and 0.02. Without reset: never recovered 8/8. Hard cuts only.
+
+## Cut recovery, v2 model (seed 0), 8 stitched pairs (601+602 ... 615+616), cut at frame 60
+With reset: 0 frames, never recovered 0/8, at tolerances 0.05 and 0.02. Without reset: never recovered 8/8. Hard cuts only.
