@@ -1,0 +1,13 @@
+version,metric,total_videos,improved_in_0_seeds,improved_in_1_seeds,improved_in_2_seeds,improved_in_3_seeds
+V1,cc,100,50,9,11,30
+V1,kl,100,55,8,10,27
+V1,mse,100,2,1,17,80
+V1,normalized_mc_error,100,0,0,0,100
+V1,raw_mc_error,100,0,0,0,100
+V1,sim,100,70,6,5,19
+V2,cc,100,24,9,9,58
+V2,kl,100,24,7,7,62
+V2,mse,100,15,17,51,17
+V2,normalized_mc_error,100,0,0,0,100
+V2,raw_mc_error,100,0,0,0,100
+V2,sim,100,33,3,9,55

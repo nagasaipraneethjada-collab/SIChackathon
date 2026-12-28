@@ -1,0 +1,3 @@
+# Preserve original research artifact bytes.
+tables/** -text
+provenance/** -text whitespace=cr-at-eol
