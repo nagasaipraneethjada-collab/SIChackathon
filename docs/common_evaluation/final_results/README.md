@@ -10,17 +10,29 @@ Temporal V1 was trained using 8-frame clips, while Temporal V2
 used 32-frame clips. Both versions were evaluated using three
 independently trained temporal checkpoints.
 
+The transition from V1 to V2 was motivated by continuous-inference
+performance observed on the official DHF1K validation split
+(videos 601-700). The selection of V2 was therefore informed
+by validation results rather than an independent held-out test set.
+
 Temporal V2 provides a better overall balance between spatial
 saliency accuracy and temporal consistency than Temporal V1.
 
 The primary findings are:
 
-- CC improves by approximately 10.0% over the spatial baseline.
-- KL divergence decreases by approximately 6.3%.
-- Normalized motion-compensated temporal error decreases by 66.1%.
-- Raw motion-compensated temporal error decreases by 62.8%.
-- CC, KL and both temporal metrics improve in all three V2 seeds.
-- SIM and MSE improve on average but not consistently across seeds.
+Relative to the spatial baseline, Temporal V2 achieves:
+
+- CC improvement of 9.99%.
+- KL divergence reduction of 6.29%.
+- Normalized motion-compensated temporal error reduction of 66.14%.
+- Raw motion-compensated temporal error reduction of 62.77%.
+
+All four metrics improve in each of the three evaluated V2 seeds.
+
+SIM and MSE do not show consistent improvement across seeds.
+They are retained in the complete numerical tables and figures
+for transparency, but are not included among the headline
+improvement claims.
 
 These findings describe validation-set performance rather than
 independent held-out test performance.
@@ -101,6 +113,16 @@ Detected scene-cut transitions are excluded from temporal metrics.
 
 Normalized MC error reduces sensitivity to prediction magnitude
 and is the primary temporal consistency measure.
+
+### Metrics not calculated
+
+NSS, AUC-Judd (AUC-J), shuffled AUC (sAUC) and temporal
+correlation coefficient (TCC) were not calculated in the
+six final continuous DHF1K evaluation runs.
+
+Fixation-based evaluation was disabled for these experiments,
+and TCC was not included in the evaluated metric set.
+No performance claims are made for these unevaluated metrics.
 
 ## 5. Primary Three-Seed Results
 
@@ -324,7 +346,11 @@ font installations and rendering environments.
 ## 14. Limitations
 
 - Results are based on the official DHF1K validation split.
-- V2 development decisions used validation-set observations.
+- The transition from 8-frame V1 training clips to 32-frame
+  V2 training clips was informed by results on official DHF1K
+  validation videos 601-700. The same validation split was used
+  for the final comparison, so the results are not independent
+  held-out test estimates.
 - The internal temporal training validation split is clip-based
   and is not explicitly guaranteed to be video-disjoint.
 - Only three temporal training seeds were evaluated.
@@ -334,8 +360,9 @@ font installations and rendering environments.
 - Reported seed statistics are descriptive, not significance tests.
 - The spatial baseline is SALICON-pretrained rather than
   DHF1K-fine-tuned.
-- Fixation-based metrics were not evaluated in these six runs.
-- TCC and scene-cut recovery were not evaluated in these runs.
+- NSS, AUC-Judd (AUC-J), sAUC and TCC were not calculated
+  in the six final continuous evaluation runs.
+- Scene-cut recovery was not evaluated within these six runs.
 - Boundary refinement and external video saliency baselines
   are outside the scope of this comparison.
 - Android deployment performance is not established by these results.
@@ -347,9 +374,19 @@ font installations and rendering environments.
 The common evaluation establishes a reproducible comparison
 between spatial-only saliency and motion-aware temporal saliency.
 
-Temporal V2 achieves a 66.1% reduction in normalized
-motion-compensated temporal error while improving CC by 10.0%
-and reducing KL divergence by 6.3% relative to the spatial baseline.
+Relative to the spatial baseline, Temporal V2 achieves
+a 66.14% reduction in normalized motion-compensated temporal
+error, a 62.77% reduction in raw motion-compensated temporal
+error, a 9.99% improvement in CC and a 6.29% reduction in KL
+divergence.
+
+All four improvements are consistent across the three evaluated
+V2 seeds. SIM and MSE do not improve consistently across seeds
+and are therefore excluded from the headline improvement claims.
+
+The selection of V2 was informed by results on official DHF1K
+validation videos 601-700. These findings should therefore be
+interpreted as validation-set results.
 
 These results support selecting Temporal V2 for subsequent
 boundary refinement and system integration, subject to further
