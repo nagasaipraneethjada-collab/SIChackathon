@@ -118,3 +118,6 @@ With reset: 0 frames, never recovered 0/8, at tolerances 0.05 and 0.02. Without 
 
 ## Cut recovery, v2 model (seed 0), 8 stitched pairs (601+602 ... 615+616), cut at frame 60
 With reset: 0 frames, never recovered 0/8, at tolerances 0.05 and 0.02. Without reset: never recovered 8/8. Hard cuts only.
+
+## Boundary proxy, guided filter (v2 seed 0, videos 601-700, 1873 clips, clip-based)
+Boundary F-score = contour of the map at 25% of its max vs the same for the ground-truth fixation map, 2 px tolerance (proxy: ground truth is a blurred fixation map, not object boundaries). Spatial 0.087 / spatial+guided filter 0.079 / temporal 0.104 / temporal+guided filter 0.098. CC unchanged by the filter (0.372/0.374, 0.428/0.428); flicker 0.1192/0.1117 and 0.0540/0.0505. The temporal module raises the proxy by 19% relative; the guided filter (radius 6, eps 0.01) does not help it.
