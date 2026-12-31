@@ -238,3 +238,11 @@ outputs/
 
 # macOS
 .DS_Store
+# project
+.venv/
+data/
+checkpoints/
+results/*.png
+*.mp4
+
+cache/
