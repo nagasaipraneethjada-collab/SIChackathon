@@ -1,4 +1,4 @@
-﻿# Motion-Aware Temporal and Boundary-Consistent Video Saliency Detection for On-Device Applications
+# Motion-Aware Temporal and Boundary-Consistent Video Saliency Detection for On-Device Applications
 
 A lightweight video saliency model (MobileNetV3-Small spatial model plus a motion-compensated ConvGRU temporal module) designed for on-device use.
 
@@ -35,6 +35,7 @@ Full details: `docs/common_evaluation/final_results/README.md` (evaluation, tabl
 
 Weights: `docs/spatial_v1/weights/spatial_model_v1.pth` (spatial) and `docs/temporal_v2/weights/temporal_spatial_v2_seed{0,1,2}.pth` (temporal V2).
 
+    import torch
     from models.spatial_model import SpatialSaliencyModel
     from models.temporal_spatial import TemporalSpatialModel
     m = TemporalSpatialModel(SpatialSaliencyModel(pretrained=False), hid_ch=64)
@@ -47,6 +48,12 @@ Official evaluation (needs the DHF1K videos under `data/DHF1K` and the weights c
 
     python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
 
+Extended evaluation (adds the fixation metrics NSS and fixation AUC, and TCC; seed 0):
+
+    python -m evaluation.video.cli --config configs/video_evaluation_official_v2_extended_seed0.yaml --device auto --run-id official_v2_extended_seed0
+
+The TCC definition is in `docs/common_evaluation/TCC.md`. Our fixation ROC-AUC is not an exact reproduction of the official AUC-Judd.
+
 Reframe demo (9:16 auto-crop driven by the saliency map):
 
     python evaluation/reframe_demo.py --video data/DHF1K/video/603.AVI --ckpt checkpoints/s2_T32_best.pt --out results/reframe_demo.mp4
@@ -58,6 +65,9 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | Spatial model (SALICON) | Done |
 | Temporal module V2 (3 seeds), streaming ONNX | Done |
 | Common evaluation framework and final results | Done |
+| TCC implementation (motion-compensated and ground-truth TCC) | Done |
+| Extended fixation and TCC evaluation | Pending results |
+| NSS and fixation AUC on videos 601-620, seed 0 | Done (subset): NSS 1.865 to 2.046, fixation AUC 0.856 to 0.885, see `docs/common_evaluation/fixation_subset` |
 | Boundary refinement | In progress (a guided-filter experiment is in `docs/temporal_results.md`; no gain on the proxy metric) |
 | TASED-Net comparison | In progress |
 | Android deployment and on-phone speed | In progress |
