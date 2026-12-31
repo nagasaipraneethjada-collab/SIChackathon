@@ -75,4 +75,3 @@ def detect_cuts(frames, hard_thr=0.5, flash_return_thr=0.3, max_flash=3,
         else:
             i += 1
     return sorted(cuts + dissolves), flashes
-
