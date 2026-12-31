@@ -39,7 +39,7 @@ from evaluation.video.transition_records import (
 )
 
 
-OUTPUT_SCHEMA_VERSION = "1.0"
+OUTPUT_SCHEMA_VERSION = "1.1"
 
 
 def create_run_id():

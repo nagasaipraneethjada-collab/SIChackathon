@@ -7,10 +7,13 @@ import pandas as pd
 
 from evaluation.video.temporal_metrics import (
     TEMPORAL_METRIC_NAMES,
+    TEMPORAL_ERROR_NAMES,
+    TCC_METRIC_NAMES,
 )
 
 from evaluation.video.temporal_aggregation import (
     validate_transition_records,
+    metric_status_column,
     validate_metric_names,
     summarize_values,
     is_missing,
@@ -174,14 +177,15 @@ def prepare_pair(records, reference_model, candidate_model):
 
 
 def _matched(common, reference_model, candidate_model, names):
-    valid = common.loc[
-        common["temporal_status_reference"].eq("valid")
-        & common["temporal_status_candidate"].eq("valid")
-    ]
-
     rows = []
 
     for metric in names:
+        status_column = metric_status_column(metric)
+
+        valid = common.loc[
+            common[f"{status_column}_reference"].eq("valid")
+            & common[f"{status_column}_candidate"].eq("valid")
+        ]
         for record in valid.to_dict(orient="records"):
             reference_value = float(
                 record[f"{metric}_reference"]
@@ -222,7 +226,7 @@ def match_common_valid_transitions(
     records,
     reference_model,
     candidate_model,
-    metric_names=TEMPORAL_METRIC_NAMES,
+    metric_names=TEMPORAL_ERROR_NAMES,
 ):
     names = validate_metric_names(metric_names)
 
@@ -240,7 +244,11 @@ def match_common_valid_transitions(
     )
 
 
-def improvement_statistics(reference_mean, difference_mean):
+def improvement_statistics(
+    reference_mean,
+    difference_mean,
+    metric="raw_mc_error",
+):
     """Positive improvement means lower candidate error."""
 
     if math.isnan(reference_mean) or math.isnan(difference_mean):
@@ -251,7 +259,19 @@ def improvement_statistics(reference_mean, difference_mean):
             "performance_status": "unavailable",
         }
 
-    improvement = -difference_mean
+    if metric == "gt_tcc":
+        return {
+            "absolute_improvement": float("nan"),
+            "relative_improvement_pct": float("nan"),
+            "relative_improvement_status": "reference_only",
+            "performance_status": "reference_only",
+        }
+
+    improvement = (
+        difference_mean
+        if metric == "tcc"
+        else -difference_mean
+    )
 
     if abs(improvement) <= DIFFERENCE_EPSILON:
         performance = "unchanged"
@@ -261,6 +281,16 @@ def improvement_statistics(reference_mean, difference_mean):
         performance = "degraded"
 
     relative = float("nan")
+
+    if metric == "tcc":
+        return {
+            "absolute_improvement": improvement,
+            "relative_improvement_pct": relative,
+            "relative_improvement_status": (
+                "not_applicable_correlation"
+            ),
+            "performance_status": performance,
+        }
 
     if reference_mean == 0:
         status = "zero_reference"
@@ -289,7 +319,7 @@ def compare_temporal_models(
     records,
     reference_model,
     candidate_model,
-    metric_names=TEMPORAL_METRIC_NAMES,
+    metric_names=TEMPORAL_ERROR_NAMES,
 ):
     """Calculate paired statistics under both weightings."""
 
@@ -355,6 +385,7 @@ def compare_temporal_models(
                 improvement_statistics(
                     row["reference_mean"],
                     row["difference_mean"],
+                    metric=metric,
                 )
             )
 

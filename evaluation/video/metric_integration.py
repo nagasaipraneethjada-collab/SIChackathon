@@ -244,6 +244,10 @@ class MetricIntegrator:
                 min_valid_pixels=(
                     self.settings.min_valid_pixels
                 ),
+                compute_tcc=any(
+                    name in self.settings.temporal_metric_names
+                    for name in ("tcc", "gt_tcc")
+                ),
             )
 
             records.append(record)
