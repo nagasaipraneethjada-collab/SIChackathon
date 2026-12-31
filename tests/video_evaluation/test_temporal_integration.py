@@ -185,7 +185,7 @@ class TemporalIntegrationTests(unittest.TestCase):
             tuple(record), TRANSITION_RECORD_COLUMNS
         )
 
-        self.assertEqual(len(record), 18)
+        self.assertEqual(len(record), 24)
 
     def test_06_analytical_raw_error(self):
         record = self.record()

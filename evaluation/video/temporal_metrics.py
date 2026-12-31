@@ -31,10 +31,31 @@ TEMPORAL_SIZE = (
     TEMPORAL_WIDTH,
 )
 
-TEMPORAL_METRIC_NAMES = (
+from evaluation.video.tcc import (
+    evaluate_tcc_pair,
+    TCC_METRIC_NAMES,
+)
+
+
+TEMPORAL_ERROR_NAMES = (
     "raw_mc_error",
     "normalized_mc_error",
 )
+
+TEMPORAL_METRIC_NAMES = (
+    TEMPORAL_ERROR_NAMES + TCC_METRIC_NAMES
+)
+
+
+TCC_RESULT_FIELDS = (
+    "tcc",
+    "tcc_status",
+    "tcc_exclusion_reason",
+    "gt_tcc",
+    "gt_tcc_status",
+    "gt_tcc_exclusion_reason",
+)
+
 
 TEMPORAL_RESULT_FIELDS = (
     "raw_mc_error",
@@ -45,7 +66,7 @@ TEMPORAL_RESULT_FIELDS = (
     "in_bounds_pixels",
     "valid_pixels",
     "valid_pixel_fraction",
-)
+) + TCC_RESULT_FIELDS
 
 DEFAULT_OCCLUSION_THRESHOLD = 0.1
 DEFAULT_NORMALIZATION_EPSILON = 1e-6
@@ -253,6 +274,7 @@ def evaluate_temporal_transition(
     occ_thr=DEFAULT_OCCLUSION_THRESHOLD,
     epsilon=DEFAULT_NORMALIZATION_EPSILON,
     min_valid_pixels=DEFAULT_MIN_VALID_PIXELS,
+    compute_tcc=False,
 ):
     """Evaluate raw and normalized MC error on one transition.
 
@@ -291,19 +313,37 @@ def evaluate_temporal_transition(
         "in_bounds_pixels": None,
         "valid_pixels": None,
         "valid_pixel_fraction": None,
+        "tcc": None,
+        "tcc_status": "disabled",
+        "tcc_exclusion_reason": None,
+        "gt_tcc": None,
+        "gt_tcc_status": "disabled",
+        "gt_tcc_exclusion_reason": None,
     }
+
+    if type(compute_tcc) is not bool:
+        raise TypeError("compute_tcc must be boolean.")
+
+    def finalize():
+        if compute_tcc and result["temporal_status"] == "skipped":
+            for metric in TCC_METRIC_NAMES:
+                result[f"{metric}_status"] = "skipped"
+                result[f"{metric}_exclusion_reason"] = (
+                    result["temporal_exclusion_reason"]
+                )
+        return result
 
     if transition.is_scene_cut:
         result["temporal_exclusion_reason"] = (
             "scene_cut"
         )
-        return result
+        return finalize()
 
     if not transition.has_flow:
         result["temporal_exclusion_reason"] = (
             "missing_flow"
         )
-        return result
+        return finalize()
 
     flow = transition.flow.detach().to(
         device="cpu",
@@ -344,19 +384,19 @@ def evaluate_temporal_transition(
         result["temporal_exclusion_reason"] = (
             "no_in_bounds_pixels"
         )
-        return result
+        return finalize()
 
     if valid_count == 0:
         result["temporal_exclusion_reason"] = (
             "no_photometrically_valid_pixels"
         )
-        return result
+        return finalize()
 
     if valid_count < min_valid_pixels:
         result["temporal_exclusion_reason"] = (
             "insufficient_valid_pixels"
         )
-        return result
+        return finalize()
 
     previous_prediction = resize_temporal_tensor(
         transition.previous.prediction
@@ -394,4 +434,15 @@ def evaluate_temporal_transition(
     result["normalized_mc_error"] = normalized_error
     result["temporal_status"] = "valid"
 
-    return result
+    if compute_tcc:
+        result.update(
+            evaluate_tcc_pair(
+                transition,
+                previous_frame,
+                current_frame,
+                flow,
+                valid_mask,
+            )
+        )
+
+    return finalize()

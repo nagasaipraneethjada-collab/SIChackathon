@@ -38,6 +38,7 @@ def build_transition_record(
     occ_thr=DEFAULT_OCCLUSION_THRESHOLD,
     epsilon=DEFAULT_NORMALIZATION_EPSILON,
     min_valid_pixels=DEFAULT_MIN_VALID_PIXELS,
+    compute_tcc=False,
 ):
     """Build one complete temporal evaluation record.
 
@@ -55,6 +56,7 @@ def build_transition_record(
         occ_thr=occ_thr,
         epsilon=epsilon,
         min_valid_pixels=min_valid_pixels,
+        compute_tcc=compute_tcc,
     )
 
     previous_timestamp = (

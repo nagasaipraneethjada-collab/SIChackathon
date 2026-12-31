@@ -8,6 +8,8 @@ import pandas as pd
 
 from evaluation.video.temporal_metrics import (
     TEMPORAL_METRIC_NAMES,
+    TEMPORAL_ERROR_NAMES,
+    TCC_METRIC_NAMES,
     TEMPORAL_SIZE,
 )
 
@@ -260,7 +262,7 @@ def validate_transition_record(record):
             "Valid transition lacks usable pixels.",
         )
 
-        for metric in TEMPORAL_METRIC_NAMES:
+        for metric in TEMPORAL_ERROR_NAMES:
             value = record[metric]
 
             require(
@@ -279,7 +281,7 @@ def validate_transition_record(record):
             "Unknown temporal exclusion reason.",
         )
 
-        for metric in TEMPORAL_METRIC_NAMES:
+        for metric in TEMPORAL_ERROR_NAMES:
             require(
                 is_missing(record[metric]),
                 "Skipped transition contains a metric value.",
@@ -311,6 +313,58 @@ def validate_transition_record(record):
                 reason == "insufficient_valid_pixels",
                 "Incorrect valid-pixel exclusion.",
             )
+
+    for metric in TCC_METRIC_NAMES:
+        value = record[metric]
+        metric_status = record[f"{metric}_status"]
+        metric_reason = record[f"{metric}_exclusion_reason"]
+
+        require(
+            metric_status in ("valid", "skipped", "disabled"),
+            f"Invalid {metric} status.",
+        )
+
+        if metric_status == "valid":
+            require(
+                status == "valid"
+                and valid >= 2
+                and finite_number(value)
+                and -1 <= value <= 1
+                and is_missing(metric_reason),
+                f"Invalid {metric} value or support.",
+            )
+
+        elif metric_status == "disabled":
+            require(
+                is_missing(value)
+                and is_missing(metric_reason),
+                f"Disabled {metric} contains data.",
+            )
+
+        else:
+            allowed = (
+                "constant_map",
+                "insufficient_correlation_pixels",
+            )
+
+            if metric == "gt_tcc":
+                allowed += ("missing_ground_truth",)
+
+            require(
+                is_missing(value),
+                f"Skipped {metric} contains a value.",
+            )
+
+            if status == "skipped":
+                require(
+                    metric_reason == reason,
+                    f"Incorrect {metric} transition exclusion.",
+                )
+            else:
+                require(
+                    metric_reason in allowed,
+                    f"Unknown {metric} exclusion reason.",
+                )
 
     return record
 
@@ -380,11 +434,17 @@ def summarize_values(values):
     }
 
 
-def summarize_counts(group):
+def metric_status_column(metric):
+    if metric in TCC_METRIC_NAMES:
+        return f"{metric}_status"
+    return "temporal_status"
+
+
+def summarize_counts(group, metric="raw_mc_error"):
     total = len(group)
 
     valid = int(
-        group["temporal_status"].eq("valid").sum()
+        group[metric_status_column(metric)].eq("valid").sum()
     )
 
     return {
@@ -397,7 +457,7 @@ def summarize_counts(group):
 
 def valid_values(group, metric):
     return group.loc[
-        group["temporal_status"].eq("valid"),
+        group[metric_status_column(metric)].eq("valid"),
         metric,
     ].to_numpy(dtype=np.float64)
 
@@ -409,9 +469,8 @@ def _per_video(df, metric_names):
         ["model_name", "video_id"],
         sort=True,
     ):
-        counts = summarize_counts(group)
-
         for metric in metric_names:
+            counts = summarize_counts(group, metric)
             row = {
                 "model_name": model,
                 "video_id": int(video),
@@ -430,7 +489,7 @@ def _per_video(df, metric_names):
 
 def aggregate_temporal_per_video(
     records,
-    metric_names=TEMPORAL_METRIC_NAMES,
+    metric_names=TEMPORAL_ERROR_NAMES,
 ):
     names = validate_metric_names(metric_names)
     df = validate_transition_records(records)
@@ -440,7 +499,7 @@ def aggregate_temporal_per_video(
 
 def aggregate_temporal_summary(
     records,
-    metric_names=TEMPORAL_METRIC_NAMES,
+    metric_names=TEMPORAL_ERROR_NAMES,
 ):
     """Report transition-weighted and video-weighted statistics."""
 
@@ -451,18 +510,17 @@ def aggregate_temporal_summary(
     rows = []
 
     for model, group in df.groupby("model_name", sort=True):
-        counts = summarize_counts(group)
-
         total_videos = int(group["video_id"].nunique())
 
-        valid_videos = int(
-            group.loc[
-                group["temporal_status"].eq("valid"),
-                "video_id",
-            ].nunique()
-        )
-
         for metric in names:
+            counts = summarize_counts(group, metric)
+
+            valid_videos = int(
+                group.loc[
+                    group[metric_status_column(metric)].eq("valid"),
+                    "video_id",
+                ].nunique()
+            )
             video_means = per_video.loc[
                 per_video["model_name"].eq(model)
                 & per_video["metric"].eq(metric)
@@ -522,5 +580,29 @@ def aggregate_temporal_exclusions(records):
                     len(excluded) / len(skipped)
                 ),
             })
+
+        for metric in TCC_METRIC_NAMES:
+            metric_skipped = group.loc[
+                group[f"{metric}_status"].eq("skipped")
+            ]
+
+            for reason, excluded in metric_skipped.groupby(
+                f"{metric}_exclusion_reason",
+                sort=True,
+            ):
+                rows.append({
+                    "model_name": model,
+                    "exclusion_reason": f"{metric}:{reason}",
+                    "excluded_count": len(excluded),
+                    "affected_videos": int(
+                        excluded["video_id"].nunique()
+                    ),
+                    "fraction_of_transitions": (
+                        len(excluded) / len(group)
+                    ),
+                    "fraction_of_skipped": (
+                        len(excluded) / len(metric_skipped)
+                    ),
+                })
 
     return pd.DataFrame(rows, columns=EXCLUSION_COLUMNS)
