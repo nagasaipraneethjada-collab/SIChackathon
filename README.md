@@ -1,2 +1,71 @@
-# SIChackathon
-A lightweight, motion-aware video saliency detection system using MobileNetV3, Farneback Optical Flow, ConvGRU and boundary refinement for real-time on-device applications
+﻿# Motion-Aware Temporal and Boundary-Consistent Video Saliency Detection for On-Device Applications
+
+A lightweight video saliency model (MobileNetV3-Small spatial model plus a motion-compensated ConvGRU temporal module) designed for on-device use.
+
+## Results (DHF1K official validation videos 601-700, 60,273 frames, continuous inference, 3 seeds)
+
+Temporal V2 versus the spatial-only model:
+
+| Metric | Spatial only | Temporal V2 (mean of 3 seeds) | Change |
+| --- | --- | --- | --- |
+| CC | 0.3707 | 0.4077 | +10.0% |
+| KL (lower is better) | 1.887 | 1.768 | -6.3% |
+| Normalised temporal error (lower is better) | 0.1148 | 0.0389 | -66.1% |
+| Raw temporal error (lower is better) | 0.0073 | 0.0027 | -62.8% |
+
+CC, KL and both temporal errors improve in all three seeds. SIM and MSE do not improve consistently across seeds and are not claimed. Model size is 5.3 MB (1,310,193 parameters). Scene-cut recovery: 0 frames on hard cuts (8 stitched pairs).
+
+These are validation-set results against our own spatial baseline. The choice of V2 (32-frame training clips) was informed by the same validation videos. NSS, AUC-J, sAUC, TCC, a TASED-Net comparison, boundary refinement and on-phone speed are not part of these results (see Status).
+
+Full details: `docs/common_evaluation/final_results/README.md` (evaluation, tables, figures) and `docs/temporal_results.md` (development log, ablations, clip-length sweep).
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| `models/` | Spatial model (`spatial_model.py`), temporal module (`convgru.py`, `temporal_spatial.py`) |
+| `motion/`, `scene_detection/` | Farneback optical flow and warp; histogram scene-cut detector |
+| `training/` | Spatial training, temporal stage-2 training (`train_stage2.py`), losses |
+| `evaluation/` | Development evaluation scripts and the common evaluation framework (`evaluation/video/`) |
+| `configs/` | Official evaluation configurations |
+| `docs/` | Weights, ONNX models, results and reports (`spatial_v1`, `temporal_v1`, `temporal_v2`, `common_evaluation`) |
+| `tests/`, `scripts/` | Tests and utility scripts |
+
+## Quick start
+
+Weights: `docs/spatial_v1/weights/spatial_model_v1.pth` (spatial) and `docs/temporal_v2/weights/temporal_spatial_v2_seed{0,1,2}.pth` (temporal V2).
+
+    from models.spatial_model import SpatialSaliencyModel
+    from models.temporal_spatial import TemporalSpatialModel
+    m = TemporalSpatialModel(SpatialSaliencyModel(pretrained=False), hid_ch=64)
+    sd = torch.load("docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth", map_location="cpu")
+    m.load_state_dict(sd.get("model", sd)); m.eval()
+
+On-device model: `docs/temporal_v2/temporal_spatial_stream_v2.onnx` takes one frame, its flow, a reset flag and the previous state, and returns the saliency map and the new state. See `docs/temporal_v2/README.md` for the exact interface.
+
+Official evaluation (needs the DHF1K videos under `data/DHF1K` and the weights copied to `checkpoints/temporal_v2/`):
+
+    python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
+
+Reframe demo (9:16 auto-crop driven by the saliency map):
+
+    python evaluation/reframe_demo.py --video data/DHF1K/video/603.AVI --ckpt checkpoints/s2_T32_best.pt --out results/reframe_demo.mp4
+
+## Status
+
+| Component | Status |
+| --- | --- |
+| Spatial model (SALICON) | Done |
+| Temporal module V2 (3 seeds), streaming ONNX | Done |
+| Common evaluation framework and final results | Done |
+| Boundary refinement | In progress (a guided-filter experiment is in `docs/temporal_results.md`; no gain on the proxy metric) |
+| TASED-Net comparison | In progress |
+| Android deployment and on-phone speed | In progress |
+
+## Data and licences
+
+DHF1K is not included (CC BY 4.0). Please cite: Wang et al., "Revisiting Video Saliency: A Large-scale Benchmark and a New Model", CVPR 2018, and Wang et al., "Revisiting Video Saliency Prediction in the Deep Learning Era", TPAMI 2019. TASED-Net code is not used or copied in this repository.
+
+## Team
+
+Abhinasree Goranta (spatial model, common evaluation), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement, baseline, Android).
