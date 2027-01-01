@@ -1,0 +1,11 @@
+metric,total_videos,improved_videos,degraded_videos,unchanged_videos,improved_fraction
+cc,50,39,11,0,0.78
+sim,50,34,16,0,0.68
+kl,50,38,12,0,0.76
+mse,50,39,11,0,0.78
+nss,50,36,14,0,0.72
+fixation_auc,50,38,12,0,0.76
+sauc,50,10,40,0,0.2
+raw_mc_error,50,50,0,0,1.0
+normalized_mc_error,50,50,0,0,1.0
+tcc,50,50,0,0,1.0

@@ -1,0 +1,8 @@
+reference_model,candidate_model,metric,reference_supplied_frames,candidate_supplied_frames,supplied_union_frames,supplied_common_frames,reference_absent_frames,candidate_absent_frames,reference_valid_frames,candidate_valid_frames,reference_skipped_frames,candidate_skipped_frames,common_valid_frames,valid_union_frames,reference_only_valid_frames,candidate_only_valid_frames,neither_valid_frames,common_fraction_reference,common_fraction_candidate,common_fraction_valid_union,common_fraction_supplied_union,supplied_union_videos,reference_valid_videos,candidate_valid_videos,valid_union_videos,common_valid_videos,comparison_status
+spatial_salicon,spatial_temporal,cc,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,sim,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,kl,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,mse,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,nss,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,fixation_auc,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete
+spatial_salicon,spatial_temporal,sauc,32928,32928,32928,32928,0,0,32928,32928,0,0,32928,32928,0,0,0,1.0,1.0,1.0,1.0,50,50,50,50,50,complete

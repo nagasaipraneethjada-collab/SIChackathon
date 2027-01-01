@@ -1,0 +1,9 @@
+model_name,exclusion_reason,excluded_count,affected_videos,fraction_of_transitions,fraction_of_skipped
+spatial_salicon,scene_cut,11,3,0.0003345702293326845,1.0
+spatial_salicon,tcc:scene_cut,11,3,0.0003345702293326845,1.0
+spatial_salicon,gt_tcc:constant_map,1,1,3.0415475393880406e-05,0.08333333333333333
+spatial_salicon,gt_tcc:scene_cut,11,3,0.0003345702293326845,0.9166666666666666
+spatial_temporal,scene_cut,11,3,0.0003345702293326845,1.0
+spatial_temporal,tcc:scene_cut,11,3,0.0003345702293326845,1.0
+spatial_temporal,gt_tcc:constant_map,1,1,3.0415475393880406e-05,0.08333333333333333
+spatial_temporal,gt_tcc:scene_cut,11,3,0.0003345702293326845,0.9166666666666666
