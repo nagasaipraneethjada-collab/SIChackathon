@@ -57,6 +57,14 @@ Run the following commands from the repository root:
 The video inference script generates a comparison video
 and benchmark CSV inside person3/results/.
 
+Custom input and output directories can be specified:
+
+    python person3/models/video_inference.py --frames-dir PATH_TO_FRAMES --results-dir PATH_TO_RESULTS
+
+The trained integrated pipeline was also smoke-tested successfully using
+20 frames extracted from the repository demo video. This test verifies
+runtime execution, not boundary accuracy.
+
 ## Preliminary CPU Benchmark
 
 Test sequence: DAVIS blackswan, 50 frames.
