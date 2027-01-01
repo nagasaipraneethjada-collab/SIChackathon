@@ -1,0 +1,152 @@
+experiment:
+  name: dhf1k_official_v2_extended_seed0
+  protocol_version: 1.2-draft
+  seed: 42
+dataset:
+  name: DHF1K
+  root: data/DHF1K
+  split: official_validation
+  splits:
+    pilot_train:
+      first_video: 1
+      last_video: 40
+    pilot_validation:
+      first_video: 41
+      last_video: 50
+    official_train:
+      first_video: 1
+      last_video: 600
+    official_validation:
+      first_video: 601
+      last_video: 700
+    official_test:
+      first_video: 701
+      last_video: 1000
+  paths:
+    videos: video
+    annotations: annotation
+    saliency_maps: maps
+    fixation_maps: fixation
+  frame_index_base: 1
+  frame_stride: 1
+  max_videos: 50
+  max_frames_per_video: null
+preprocessing:
+  image_height: 192
+  image_width: 256
+  color_format: RGB
+  resize_interpolation: area
+  aspect_ratio_policy: direct_resize
+  pixel_range:
+  - 0.0
+  - 1.0
+  normalization:
+    location: model_adapter
+    mean:
+    - 0.485
+    - 0.456
+    - 0.406
+    std:
+    - 0.229
+    - 0.224
+    - 0.225
+inference:
+  device: mps
+  precision: float32
+  batch_size: 1
+  continuous_video: true
+  reset_at_video_start: true
+  use_inference_mode: true
+  reset_every_frames: null
+motion:
+  optical_flow:
+    algorithm: farneback
+    direction: current_to_previous
+    precision: float32
+    feature_height: 6
+    feature_width: 8
+    evaluation_height: 48
+    evaluation_width: 64
+  scene_detection:
+    algorithm: histogram
+    threshold: 0.5
+    reset_at_video_start: true
+    reset_on_detected_cut: true
+models:
+  spatial_salicon:
+    enabled: true
+    type: spatial
+    weights: docs/spatial_v1/weights/spatial_model_v1.pth
+  spatial_dhf1k:
+    enabled: false
+    type: spatial
+    weights: null
+  spatial_temporal:
+    enabled: true
+    type: temporal
+    weights: checkpoints/temporal_v2/temporal_spatial_v2_seed0.pth
+  spatial_temporal_finetuned:
+    enabled: false
+    type: temporal
+    weights: null
+metrics:
+  spatial:
+    enabled: true
+    resolution: model
+    names:
+    - cc
+    - sim
+    - kl
+    - mse
+  fixation:
+    enabled: true
+    resolution: annotation
+    names:
+    - nss
+    - fixation_auc
+    - sauc
+    missing_policy: skip_and_record
+    sauc:
+      protocol: custom_cross_video
+      repetitions: 10
+      seed: 42
+      exclude_same_video: true
+      exclude_positive_pixels: true
+  temporal:
+    enabled: true
+    height: 48
+    width: 64
+    names:
+    - raw_mc_error
+    - normalized_mc_error
+    - tcc
+    - gt_tcc
+    normalization: per_frame_mean
+    normalization_epsilon: 1.0e-06
+    photometric_threshold: 0.1
+    min_valid_pixels: 1
+    exclude_scene_cuts: true
+    exclude_invalid_transitions: true
+  scene_cut:
+    enabled: false
+    recovery_tolerances:
+    - 0.05
+    - 0.02
+    consecutive_matches: 3
+    target_frames: 2
+    normalization_epsilon: 1.0e-06
+aggregation:
+  frame_weighted: true
+  video_weighted: true
+  population_std: true
+  report_valid_counts: true
+  report_missing_counts: true
+output:
+  directory: results/common_evaluation/official_v2_extended
+  save_per_frame: true
+  save_per_transition: true
+  save_per_video: true
+  save_summary: true
+  save_metadata: true
+  save_dense_predictions: false
+  overwrite_existing: false
