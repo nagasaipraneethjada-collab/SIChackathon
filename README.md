@@ -2,6 +2,18 @@
 
 A lightweight video saliency model (MobileNetV3-Small spatial model plus a motion-compensated ConvGRU temporal module) designed for on-device use.
 
+## Round 2 deliverables
+
+| Item | Where |
+| --- | --- |
+| Presentation (architecture and implementation) | `docs/Video_Saliency_Round2.pptx` |
+| Demo video (heatmap and auto-crop, spatial vs temporal) | `demo_video/` |
+| Code | `models/`, `training/`, `evaluation/`, `motion/`, `scene_detection/` |
+| Weights and ONNX model | `docs/spatial_v1/weights/`, `docs/temporal_v2/` |
+| Evaluation results | `docs/common_evaluation/final_results/` |
+
+To regenerate a demo clip: `python evaluation/demo_video.py --video data/DHF1K/video/603.AVI --caption "Video 603" --out results/demo_603.mp4` (set `PYTHONPATH=.`).
+
 ## Results (DHF1K official validation videos 601-700, 60,273 frames, continuous inference, 3 seeds)
 
 Temporal V2 versus the spatial-only model:
