@@ -10,7 +10,7 @@ A lightweight video saliency model (MobileNetV3-Small spatial model plus a motio
 | Presentation (architecture and implementation) | [Download PowerPoint](docs/Video_Saliency_Round2.pptx) |
 | Primary Round 2 demonstration (1:00) | [Download submission video (MP4)](demo_video/Saliency_demo_Round2_Final_Revised.mp4) |
 | Extended demonstration (1:59) | [Download extended demonstration (MP4)](demo_video/Saliency_demo_Round2_Final.mp4) |
-| Original demo video (1:35, heatmap and auto-crop, spatial vs temporal) | [Download original demonstration (MP4)](demo_video/Saliency_demo.mp4) |
+| Original demo video (1:36, heatmap and auto-crop, spatial vs temporal) | [Download original demonstration (MP4)](demo_video/Saliency_demo.mp4) |
 | Code | `models/`, `training/`, `evaluation/`, `motion/`, `scene_detection/` |
 | Weights and ONNX model | `docs/spatial_v1/weights/`, `docs/temporal_v2/` |
 | Evaluation results | `docs/common_evaluation/final_results/` |
