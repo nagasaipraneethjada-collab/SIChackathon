@@ -1,3 +1,4 @@
+# Training used the CUDA 12.8 builds: pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
 absl-py==2.5.1
 cloudpickle==3.1.3
 contourpy==1.4.0
@@ -23,7 +24,7 @@ pillow==13.0.0
 protobuf==7.37.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
-PyYAML==6.0.4
+PyYAML==6.0.5
 scikit-learn==1.10.0
 scipy==1.18.1
 seaborn==0.13.2
@@ -32,9 +33,12 @@ sympy==1.14.0
 tensorboard==2.22.0
 tensorboard-data-server==0.7.2
 threadpoolctl==3.8.0
-torch==2.15.0
-torchvision==0.29.2
+torch==2.11.0
+torchvision==0.26.0
 tqdm==4.70.1
 typing_extensions==4.16.0
 tzdata==2026.6
 Werkzeug==3.1.9
+onnx==1.24.0
+onnxruntime==1.32.0
+imageio-ffmpeg==0.8.2

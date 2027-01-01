@@ -79,7 +79,7 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | Temporal module V2 (3 seeds), streaming ONNX | Done |
 | Common evaluation framework and final results | Done |
 | TCC implementation (motion-compensated and ground-truth TCC) | Done |
-| Extended fixation and TCC evaluation | Pending results |
+| Extended fixation and TCC evaluation | Done on videos 601-650, seed 0 (`docs/common_evaluation/extended_results/`): NSS +10.4%, fixation AUC +2.65%, TCC 0.982 to 0.997, shuffled AUC -8.0% |
 | NSS and fixation AUC on videos 601-620, seed 0 | Done (subset): NSS 1.865 to 2.046, fixation AUC 0.856 to 0.885, see `docs/common_evaluation/fixation_subset` |
 | Boundary refinement | Network built but untrained, no accuracy result yet (`person3/`). A guided-filter experiment in `docs/temporal_results.md` showed no gain on the proxy metric |
 | TASED-Net comparison | Not completed |
