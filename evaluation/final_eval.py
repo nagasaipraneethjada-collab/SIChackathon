@@ -11,7 +11,7 @@ from training.stage2_data import Stage2Clips, LOSS_HW
 from training.temporal_loss import temporal_consistency_loss
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--ckpt", default="checkpoints/s2_600_best.pt")
+ap.add_argument("--ckpt", default="docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth")
 ap.add_argument("--first-video", type=int, default=601)
 ap.add_argument("--last-video", type=int, default=700)
 ap.add_argument("--clip-step", type=int, default=4)
@@ -59,7 +59,7 @@ for name, ck in (("spatial model only", None), ("with temporal module", a.ckpt))
             n += 1
     rows[name] = {k: v / n for k, v in acc.items()}
 
-print(f"\nOfficial validation videos {a.first_video}-{a.last_video}, {len(data)} clips")
+print(f"\nLegacy clip-based validation videos {a.first_video}-{a.last_video}, {len(data)} clips")
 print(f"{'':22s} {'CC':>7s} {'SIM':>7s} {'KL':>7s} {'flicker':>8s} {'mean':>7s} {'std':>7s}")
 for name, r in rows.items():
     print(f"{name:22s} {r['cc']:7.3f} {r['sim']:7.3f} {r['kl']:7.3f} {r['flick']:8.4f} {r['mean']:7.4f} {r['std']:7.4f}")

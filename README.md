@@ -1,3 +1,4 @@
+
 # Motion-Aware Temporal and Boundary-Consistent Video Saliency Detection for On-Device Applications
 
 A lightweight video saliency model (MobileNetV3-Small spatial model plus a motion-compensated ConvGRU temporal module) designed for on-device use.
@@ -9,7 +10,7 @@ A lightweight video saliency model (MobileNetV3-Small spatial model plus a motio
 | Presentation (architecture and implementation) | [Download PowerPoint](docs/Video_Saliency_Round2.pptx) |
 | Primary Round 2 demonstration (1:00) | [Download submission video (MP4)](demo_video/Saliency_demo_Round2_Final_Revised.mp4) |
 | Extended demonstration (1:59) | [Download extended demonstration (MP4)](demo_video/Saliency_demo_Round2_Final.mp4) |
-| Demo video (1:35, heatmap and auto-crop, spatial vs temporal) | `demo_video/Saliency_demo.mp4` (more clips in `demo_video/`) |
+| Original demo video (1:35, heatmap and auto-crop, spatial vs temporal) | [Download original demonstration (MP4)](demo_video/Saliency_demo.mp4) |
 | Code | `models/`, `training/`, `evaluation/`, `motion/`, `scene_detection/` |
 | Weights and ONNX model | `docs/spatial_v1/weights/`, `docs/temporal_v2/` |
 | Evaluation results | `docs/common_evaluation/final_results/` |
@@ -18,7 +19,13 @@ A lightweight video saliency model (MobileNetV3-Small spatial model plus a motio
 
 GitHub may not preview the final video inline. Open the video link and select Download raw file to watch it locally.
 
-To regenerate a demo clip: `python evaluation/demo_video.py --video data/DHF1K/video/603.AVI --caption "Video 603" --out results/demo_603.mp4` (set `PYTHONPATH=.`).
+To regenerate an original spatial-versus-temporal demo clip, run the following command from the repository root with the virtual environment activated and `PYTHONPATH=.`:
+
+```bash
+python evaluation/demo_video.py --video data/DHF1K/video/603.AVI --ckpt docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth --caption "Video 603" --out results/demo_603.mp4
+```
+
+This demonstration uses the original cubic-centroid crop localization method. For the corrected 80:20 fusion method, see Portable reframing reproduction below.
 
 ## Results (DHF1K official validation videos 601-700, 60,273 frames, continuous inference, 3 seeds)
 
@@ -76,15 +83,21 @@ validation script.
 
 Reproduce the 47-video experiment:
 
-    python scripts/validate_reframing_portable.py --device auto
+```bash
+python scripts/validate_reframing_portable.py --device auto
+```
 
 Generate prediction caches for the development demonstrations:
 
-    python scripts/validate_reframing_portable.py --device auto --video-ids 601 603 608 --save-caches --out results/reframe_optimization/development
+```bash
+python scripts/validate_reframing_portable.py --device auto --video-ids 601 603 608 --save-caches --out results/reframe_optimization/development
+```
 
 Render a corrected demonstration:
 
-    python scripts/render_corrected_demo_portable.py --video-id 601
+```bash
+python scripts/render_corrected_demo_portable.py --video-id 601
+```
 
 Use fresh output and cache paths for repeat runs. The original archived
 results and demonstration files are preserved.
@@ -110,16 +123,56 @@ clip, not a repeat of the 47-video validation.
 
 ## Quick start
 
-Weights: `docs/spatial_v1/weights/spatial_model_v1.pth` (spatial) and `docs/temporal_v2/weights/temporal_spatial_v2_seed{0,1,2}.pth` (temporal V2).
+Run the commands from the repository root using a Python environment with the required dependencies installed.
 
-    import torch
-    from models.spatial_model import SpatialSaliencyModel
-    from models.temporal_spatial import TemporalSpatialModel
-    m = TemporalSpatialModel(SpatialSaliencyModel(pretrained=False), hid_ch=64)
-    sd = torch.load("docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth", map_location="cpu")
-    m.load_state_dict(sd.get("model", sd)); m.eval()
+### Published model weights
 
-On-device model: `docs/temporal_v2/temporal_spatial_stream_v2.onnx` takes one frame, its flow, a reset flag and the previous state, and returns the saliency map and the new state. See `docs/temporal_v2/README.md` for the exact interface.
+Spatial model:
+
+- `docs/spatial_v1/weights/spatial_model_v1.pth`
+
+Temporal V2 checkpoints:
+
+- `docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth`
+- `docs/temporal_v2/weights/temporal_spatial_v2_seed1.pth`
+- `docs/temporal_v2/weights/temporal_spatial_v2_seed2.pth`
+
+Load the published temporal V2 seed-0 model:
+
+```python
+import torch
+from models.spatial_model import SpatialSaliencyModel
+from models.temporal_spatial import TemporalSpatialModel
+
+m = TemporalSpatialModel(
+    SpatialSaliencyModel(pretrained=False),
+    hid_ch=64
+)
+
+sd = torch.load(
+    "docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth",
+    map_location="cpu"
+)
+
+m.load_state_dict(sd.get("model", sd), strict=True)
+m.eval()
+```
+
+### Checkpoint compatibility verification
+
+The published temporal V2 seed-0 checkpoint was successfully loaded using strict state-dictionary validation, with all parameter keys matching and a total of 1,310,193 model parameters.
+
+Both `evaluation/demo_video.py` and `evaluation/reframe_demo.py` were successfully executed on the first 30 frames of DHF1K video 603 using this published checkpoint in an existing Windows Python environment.
+
+These are checkpoint compatibility and execution smoke tests, not additional benchmark results or verification of a fresh-environment installation.
+
+### Streaming ONNX model
+
+The on-device model, `docs/temporal_v2/temporal_spatial_stream_v2.onnx`, takes one frame, its flow, a reset flag and the previous state, and returns the saliency map and the new state.
+
+See [Temporal V2 documentation](docs/temporal_v2/README.md) for the exact interface.
+
+### Official evaluation
 
 Official evaluation requires the DHF1K dataset at `data/DHF1K/`.
 
@@ -146,17 +199,33 @@ for seed in range(3):
 
 Run the official evaluation after preparing the checkpoints:
 
-    python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
+```bash
+python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
+```
 
 Extended evaluation (adds the fixation metrics NSS and fixation AUC, and TCC; seed 0):
 
-    python -m evaluation.video.cli --config configs/video_evaluation_official_v2_extended_seed0.yaml --device auto --run-id official_v2_extended_seed0
+```bash
+python -m evaluation.video.cli --config configs/video_evaluation_official_v2_extended_seed0.yaml --device auto --run-id official_v2_extended_seed0
+```
 
 The TCC definition is in `docs/common_evaluation/TCC.md`. Our fixation ROC-AUC is not an exact reproduction of the official AUC-Judd.
 
-Reframe demo (9:16 auto-crop driven by the saliency map):
+### Original reframing demonstration
 
-    python evaluation/reframe_demo.py --video data/DHF1K/video/603.AVI --ckpt checkpoints/s2_T32_best.pt --out results/reframe_demo.mp4
+Legacy reframe demo (9:16 auto-crop driven by the saliency map):
+
+```bash
+python evaluation/reframe_demo.py --video data/DHF1K/video/603.AVI --ckpt docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth --out results/reframe_demo.mp4
+```
+
+The legacy reframing script uses cubic-centroid localization and does not implement the corrected 80:20 fusion policy. Its EMA comparison is not scene-cut-aware.
+
+For meaningful ground-truth tracking-error measurements, the corresponding DHF1K saliency annotations must also be available.
+
+The script additionally generates `results/reframe_trajectory.png`. Preserve existing outputs before rerunning it.
+
+For the corrected 80:20 fusion method, use the scripts described in Portable reframing reproduction.
 
 ## Status
 
@@ -169,6 +238,9 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | Extended fixation and TCC evaluation | Done on videos 601-650, seed 0 (`docs/common_evaluation/extended_results/`): NSS +10.4%, fixation AUC +2.65%, TCC 0.982 to 0.997, shuffled AUC -8.0% |
 | Earlier fixation subset (videos 601-620, seed 0) | Superseded by the 50-video run above; kept in `docs/common_evaluation/fixation_subset` |
 | Boundary refinement | Trained and evaluated in a preliminary DAVIS pilot: boundary F-score 19.70% to 38.86%, IoU 18.37% to 36.00%. See `person3/README.md` |
+| Published seed-0 checkpoint compatibility | Verified with strict state-dictionary loading |
+| Original demonstration execution | Verified on 30 frames of DHF1K video 603 |
+| Fresh-environment dependency installation | Not independently verified |
 | TASED-Net comparison | Not completed |
 | Android deployment and on-phone speed | Not completed. Laptop CPU benchmark only (`person3/README.md`) |
 
