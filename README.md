@@ -251,3 +251,25 @@ DHF1K is not included (CC BY 4.0). Please cite: Wang et al., "Revisiting Video S
 ## Team
 
 Abhinasree Goranta (spatial model, common evaluation, extended metrics and reframing optimization), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement and CPU optimization).
+
+## Clean CPU Environment Verification
+
+Verified on Windows with Python 3.14.4 in a newly created virtual environment.
+
+- PyTorch 2.11.0+cpu and torchvision 0.26.0+cpu.
+- All dependencies in requirements.txt installed successfully.
+- pip check reported no broken requirements.
+- Published temporal checkpoint loaded successfully.
+- PyTorch demonstration processed 10 DHF1K frames successfully.
+- Integrated ONNX and trained boundary refinement pipeline processed 20 synthetic frames successfully.
+- Both expected synthetic scene cuts were detected at frames 8 and 15.
+- Both inference demonstrations were successfully repeated.
+
+CPU installation commands:
+
+    python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+    python -m pip install -r requirements.txt
+    python -m pip check
+
+These are clean-environment smoke tests, not full benchmark reproductions.
+CUDA, Android and other operating systems were not verified in this environment.
