@@ -1,6 +1,7 @@
 ﻿
 from pathlib import Path
 import sys
+import argparse
 import time
 import csv
 
@@ -30,13 +31,18 @@ MODEL_PATH = (
     / "temporal_spatial_stream_v2.onnx"
 )
 
-FRAMES_DIR = (
+parser = argparse.ArgumentParser()
+parser.add_argument("--frames-dir", type=Path, default=(
     ROOT / "data" / "DAVIS" / "JPEGImages"
     / "Full-Resolution" / "blackswan"
-)
+))
+parser.add_argument("--results-dir", type=Path,
+                    default=ROOT / "results")
+args = parser.parse_args()
 
-RESULTS_DIR = ROOT / "results"
-RESULTS_DIR.mkdir(exist_ok=True)
+FRAMES_DIR = args.frames_dir
+RESULTS_DIR = args.results_dir
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 HEIGHT = 192
 WIDTH = 256
@@ -71,19 +77,24 @@ session = ort.InferenceSession(
 
 # Load Person 3 refinement network
 refiner = BoundaryRefinementNet().cpu()
+weights = Path(__file__).resolve().parents[1] / "results" / "training_pilot" / "trained_refiner.pth"
+refiner.load_state_dict(
+    torch.load(weights, map_location="cpu", weights_only=True),
+    strict=True
+)
 refiner.eval()
 
 frame_paths = sorted(FRAMES_DIR.glob("*.jpg"))
 
 if not frame_paths:
-    raise RuntimeError("No video frames found!")
+    raise RuntimeError(f"No video frames found in {FRAMES_DIR}")
 
 print("\nIntegrated Video Inference")
 print("-" * 50)
 print("Device: CPU")
 print("Total frames:", len(frame_paths))
 print("Resolution:", HEIGHT, WIDTH)
-print("Refinement model: UNTRAINED")
+print("Refinement model: TRAINED")
 
 # Initialize temporal memory
 h_prev = np.zeros(
@@ -371,5 +382,5 @@ print("Video saved:", video_path)
 print("Statistics saved:", csv_path)
 
 print("\nContinuous video inference successful!")
-print("NOTE: Refinement network is untrained.")
+print("NOTE: Trained refinement checkpoint loaded successfully.")
 

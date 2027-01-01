@@ -6,11 +6,17 @@ A lightweight video saliency model (MobileNetV3-Small spatial model plus a motio
 
 | Item | Where |
 | --- | --- |
-| Presentation (architecture and implementation) | `docs/Video_Saliency_Round2.pptx` |
+| Presentation (architecture and implementation) | [Download PowerPoint](docs/Video_Saliency_Round2.pptx) |
+| Primary Round 2 demonstration (1:00) | [Download submission video (MP4)](demo_video/Saliency_demo_Round2_Final_Revised.mp4) |
+| Extended demonstration (1:59) | [Download extended demonstration (MP4)](demo_video/Saliency_demo_Round2_Final.mp4) |
 | Demo video (1:35, heatmap and auto-crop, spatial vs temporal) | `demo_video/Saliency_demo.mp4` (more clips in `demo_video/`) |
 | Code | `models/`, `training/`, `evaluation/`, `motion/`, `scene_detection/` |
 | Weights and ONNX model | `docs/spatial_v1/weights/`, `docs/temporal_v2/` |
 | Evaluation results | `docs/common_evaluation/final_results/` |
+| Corrected reframing demos | `docs/reframe_optimization/demos/` |
+| Reframing validation | `docs/reframe_optimization/validation/` |
+
+GitHub may not preview the final video inline. Open the video link and select Download raw file to watch it locally.
 
 To regenerate a demo clip: `python evaluation/demo_video.py --video data/DHF1K/video/603.AVI --caption "Video 603" --out results/demo_603.mp4` (set `PYTHONPATH=.`).
 
@@ -27,9 +33,67 @@ Temporal V2 versus the spatial-only model:
 
 CC, KL and both temporal errors improve in all three seeds. SIM and MSE do not improve consistently across seeds and are not claimed. Model size is 5.3 MB (1,310,193 parameters). Scene-cut recovery: 0 frames on hard cuts (8 stitched pairs).
 
-These are validation-set results against our own spatial baseline. The choice of V2 (32-frame training clips) was informed by the same validation videos. NSS, AUC-J, sAUC, TCC, a TASED-Net comparison, boundary refinement and on-phone speed are not part of these results (see Status).
+These are validation-set results against our own spatial baseline. The choice of V2 (32-frame training clips) was informed by the same validation videos. NSS, fixation AUC, shuffled AUC and TCC are reported separately (see Status and `docs/common_evaluation/extended_results/`). The DAVIS boundary refinement pilot is reported separately. TASED-Net comparison and on-phone benchmarks remain incomplete.
 
 Full details: `docs/common_evaluation/final_results/README.md` (evaluation, tables, figures) and `docs/temporal_results.md` (development log, ablations, clip-length sweep).
+
+## Reframing optimization
+
+A downstream 9:16 auto-reframing correction uses 80% spatial and
+20% temporal unit-mass-normalized saliency, linear centroid localization,
+and scene-cut-aware EMA smoothing (alpha = 0.15). No model retraining
+or checkpoint modification was required.
+
+Evaluation: 47 additional DHF1K validation videos, 240 frames per video
+(11,280 frames), excluding development videos 601, 603 and 608.
+
+| Method | Fixation coverage | Crop jitter (px/frame) | Tracking error (px) |
+| --- | ---: | ---: | ---: |
+| Original spatial | 79.53% | 8.2515 | 47.00 |
+| Original temporal | 82.05% | 1.9126 | 42.59 |
+| Spatial + EMA | 81.64% | 1.1367 | 42.70 |
+| 90:10 fusion + EMA | 81.81% | 1.0541 | 42.18 |
+| 80:20 fusion + EMA | 81.96% | 0.9745 | 41.79 |
+| Temporal + EMA | 81.44% | 0.5507 | 43.02 |
+
+The selected fusion reduced mean crop jitter by 88.19% versus
+the spatial baseline and 49.05% versus the original temporal method.
+Mean fixation coverage decreased by 0.09 percentage points versus
+the original temporal method.
+
+Development video 601 improved from 0.83% to 82.50% fixation coverage.
+This example was used for method selection, not independent validation.
+The fusion is an application-level stability and localization trade-off,
+not a universal improvement or an independent test-set result.
+
+See [reframing results and methodology](docs/reframe_optimization/README.md)
+and [corrected demonstrations](docs/reframe_optimization/demos/).
+
+### Portable reframing reproduction
+
+CUDA, CPU and MPS device selection is available through the portable
+validation script.
+
+Reproduce the 47-video experiment:
+
+    python scripts/validate_reframing_portable.py --device auto
+
+Generate prediction caches for the development demonstrations:
+
+    python scripts/validate_reframing_portable.py --device auto --video-ids 601 603 608 --save-caches --out results/reframe_optimization/development
+
+Render a corrected demonstration:
+
+    python scripts/render_corrected_demo_portable.py --video-id 601
+
+Use fresh output and cache paths for repeat runs. The original archived
+results and demonstration files are preserved.
+
+Windows CUDA reproduction on development video 601 processed and
+rendered all 240 frames successfully. Fixation coverage increased from
+0.8310% to 83.3837%, compared with 82.5041% in the original MPS run.
+This verifies reproducibility of the correction on one development
+clip, not a repeat of the 47-video validation.
 
 ## Repository layout
 
@@ -57,7 +121,30 @@ Weights: `docs/spatial_v1/weights/spatial_model_v1.pth` (spatial) and `docs/temp
 
 On-device model: `docs/temporal_v2/temporal_spatial_stream_v2.onnx` takes one frame, its flow, a reset flag and the previous state, and returns the saliency map and the new state. See `docs/temporal_v2/README.md` for the exact interface.
 
-Official evaluation (needs the DHF1K videos under `data/DHF1K` and the weights copied to `checkpoints/temporal_v2/`):
+Official evaluation requires the DHF1K dataset at `data/DHF1K/`.
+
+On a fresh checkout, prepare the expected checkpoint directory using the three published temporal checkpoints:
+
+```python
+from pathlib import Path
+import shutil
+
+source = Path("docs/temporal_v2/weights")
+target = Path("checkpoints/temporal_v2")
+target.mkdir(parents=True, exist_ok=True)
+
+for seed in range(3):
+    name = f"temporal_spatial_v2_seed{seed}.pth"
+    src = source / name
+    dst = target / name
+
+    if dst.exists():
+        assert src.read_bytes() == dst.read_bytes(), f"Checkpoint differs: {dst}"
+    else:
+        shutil.copy2(src, dst)
+```
+
+Run the official evaluation after preparing the checkpoints:
 
     python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
 
@@ -79,9 +166,9 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | Temporal module V2 (3 seeds), streaming ONNX | Done |
 | Common evaluation framework and final results | Done |
 | TCC implementation (motion-compensated and ground-truth TCC) | Done |
-| Extended fixation and TCC evaluation | Pending results |
-| NSS and fixation AUC on videos 601-620, seed 0 | Done (subset): NSS 1.865 to 2.046, fixation AUC 0.856 to 0.885, see `docs/common_evaluation/fixation_subset` |
-| Boundary refinement | Network built but untrained, no accuracy result yet (`person3/`). A guided-filter experiment in `docs/temporal_results.md` showed no gain on the proxy metric |
+| Extended fixation and TCC evaluation | Done on videos 601-650, seed 0 (`docs/common_evaluation/extended_results/`): NSS +10.4%, fixation AUC +2.65%, TCC 0.982 to 0.997, shuffled AUC -8.0% |
+| Earlier fixation subset (videos 601-620, seed 0) | Superseded by the 50-video run above; kept in `docs/common_evaluation/fixation_subset` |
+| Boundary refinement | Trained and evaluated in a preliminary DAVIS pilot: boundary F-score 19.70% to 38.86%, IoU 18.37% to 36.00%. See `person3/README.md` |
 | TASED-Net comparison | Not completed |
 | Android deployment and on-phone speed | Not completed. Laptop CPU benchmark only (`person3/README.md`) |
 
@@ -91,4 +178,4 @@ DHF1K is not included (CC BY 4.0). Please cite: Wang et al., "Revisiting Video S
 
 ## Team
 
-Abhinasree Goranta (spatial model, common evaluation), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement, baseline, Android).
+Abhinasree Goranta (spatial model, common evaluation, extended metrics and reframing optimization), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement and CPU optimization).
