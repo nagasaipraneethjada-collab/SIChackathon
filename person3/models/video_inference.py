@@ -71,6 +71,13 @@ session = ort.InferenceSession(
 
 # Load Person 3 refinement network
 refiner = BoundaryRefinementNet().cpu()
+from pathlib import Path
+weights = Path(__file__).resolve().parents[1] / "results" / "training_pilot" / "trained_refiner.pth"
+refiner.load_state_dict(
+    torch.load(weights, map_location="cpu", weights_only=True),
+    strict=True
+)
+refiner.eval()
 refiner.eval()
 
 frame_paths = sorted(FRAMES_DIR.glob("*.jpg"))

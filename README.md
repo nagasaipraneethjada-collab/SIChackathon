@@ -27,7 +27,7 @@ Temporal V2 versus the spatial-only model:
 
 CC, KL and both temporal errors improve in all three seeds. SIM and MSE do not improve consistently across seeds and are not claimed. Model size is 5.3 MB (1,310,193 parameters). Scene-cut recovery: 0 frames on hard cuts (8 stitched pairs).
 
-These are validation-set results against our own spatial baseline. The choice of V2 (32-frame training clips) was informed by the same validation videos. NSS, fixation AUC, shuffled AUC and TCC are reported separately (see Status and `docs/common_evaluation/extended_results/`). A TASED-Net comparison, boundary refinement accuracy and on-phone speed are not part of these results.
+These are validation-set results against our own spatial baseline. The choice of V2 (32-frame training clips) was informed by the same validation videos. NSS, fixation AUC, shuffled AUC and TCC are reported separately (see Status and `docs/common_evaluation/extended_results/`). The DAVIS boundary refinement pilot is reported separately. TASED-Net comparison and on-phone benchmarks remain incomplete.
 
 Full details: `docs/common_evaluation/final_results/README.md` (evaluation, tables, figures) and `docs/temporal_results.md` (development log, ablations, clip-length sweep).
 
@@ -81,7 +81,7 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | TCC implementation (motion-compensated and ground-truth TCC) | Done |
 | Extended fixation and TCC evaluation | Done on videos 601-650, seed 0 (`docs/common_evaluation/extended_results/`): NSS +10.4%, fixation AUC +2.65%, TCC 0.982 to 0.997, shuffled AUC -8.0% |
 | Earlier fixation subset (videos 601-620, seed 0) | Superseded by the 50-video run above; kept in `docs/common_evaluation/fixation_subset` |
-| Boundary refinement | Network built but untrained, no accuracy result yet (`person3/`). A guided-filter experiment in `docs/temporal_results.md` showed no gain on the proxy metric |
+| Boundary refinement | Trained and evaluated in a preliminary DAVIS pilot: boundary F-score 19.70% to 38.86%, IoU 18.37% to 36.00%. See `person3/README.md` |
 | TASED-Net comparison | Not completed |
 | Android deployment and on-phone speed | Not completed. Laptop CPU benchmark only (`person3/README.md`) |
 
@@ -91,4 +91,4 @@ DHF1K is not included (CC BY 4.0). Please cite: Wang et al., "Revisiting Video S
 
 ## Team
 
-Abhinasree Goranta (spatial model, common evaluation), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement, baseline, Android).
+Abhinasree Goranta (spatial model, common evaluation), Jada Naga Sai Praneeth (temporal consistency and motion), D S Sai Tejas Kumar (boundary refinement and CPU optimization).

@@ -77,14 +77,42 @@ The best observed processing speed was 16.88 FPS.
 These are preliminary individual runs, not averaged
 results from a controlled repeated benchmark.
 
+
+## Preliminary DAVIS Boundary Refinement Results
+
+| Metric | Without refinement | With refinement |
+| --- | --- | --- |
+| Boundary F-score | 0.197031 | 0.388563 |
+| IoU | 0.183690 | 0.359993 |
+
+- Training: 100 frames from 5 videos.
+- Validation: 30 frames from 3 separate videos.
+- Training: 3 epochs, Adam, learning rate 0.001, seed 42.
+- Resolution: 192 x 256.
+- Boundary tolerance: 2 pixels.
+- Boundary mask threshold: 0.5.
+- Frozen spatial-temporal ONNX model.
+
+Boundary F-score improved on 26 of 30 frames.
+IoU improved on 21 of 30 frames but decreased on average for bmx-trees.
+
+This is a preliminary binary foreground experiment, not a full DAVIS benchmark.
+The earlier CPU benchmark was measured before refiner training.
+
+To reproduce the pilot:
+
+    python person3/models/train_refinement_pilot.py
+
+Weights and per-frame results are in `person3/results/training_pilot/`.
+
 ## Current Status
 
 - Dataset loading: verified.
 - ONNX model loading: verified.
 - Continuous video inference: verified.
 - CPU optimization: implemented and tested.
-- Boundary refinement network: implemented but untrained.
-- Accuracy improvement: not yet established.
+- Boundary refinement network: trained and evaluated on a preliminary DAVIS subset.
+- Preliminary boundary F-score and IoU improvements established on 30 validation frames.
 - DHF1K evaluation: pending.
 - Android performance testing: pending.
 
