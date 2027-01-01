@@ -8,7 +8,7 @@ from motion.optical_flow import compute_flow
 sp = SpatialSaliencyModel(pretrained=False)
 sp.load_state_dict(torch.load("docs/spatial_v1/weights/spatial_model_v1.pth", map_location="cpu", weights_only=True))
 m = TemporalSpatialModel(sp, hid_ch=64)
-m.load_state_dict(torch.load("checkpoints/s2_600_best.pt", map_location="cpu")["model"])
+m.load_state_dict(torch.load("docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth", map_location="cpu")["model"])
 m.eval()
 n = sum(p.numel() for p in m.parameters())
 print(f"parameters: {n:,} | fp32 {n * 4 / 1e6:.2f} MB | fp16 {n * 2 / 1e6:.2f} MB")

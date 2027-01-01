@@ -26,6 +26,8 @@ from motion.optical_flow import (
     flow_to_tensor
 )
 
+from scene_detection.histogram_cut import SceneCutDetector
+
 MODEL_PATH = (
     TEAM_ROOT / "docs" / "temporal_v2"
     / "temporal_spatial_stream_v2.onnx"
@@ -38,6 +40,8 @@ parser.add_argument("--frames-dir", type=Path, default=(
 ))
 parser.add_argument("--results-dir", type=Path,
                     default=ROOT / "results")
+parser.add_argument("--scene-cuts", action="store_true",
+                    help="Reset temporal memory at detected scene cuts")
 args = parser.parse_args()
 
 FRAMES_DIR = args.frames_dir
@@ -102,6 +106,8 @@ h_prev = np.zeros(
 )
 
 previous_frame = None
+cut_detector = SceneCutDetector(threshold=0.5) if args.scene_cuts else None
+scene_cut_count = 0
 
 fourcc = cv2.VideoWriter_fourcc(*"mp4v")
 
@@ -178,7 +184,14 @@ try:
         # Optical flow
         flow_start = time.perf_counter()
 
-        if previous_frame is None:
+        is_cut = cut_detector.update(bgr) if cut_detector is not None else False
+
+        if is_cut:
+            scene_cut_count += 1
+            print(f"Scene cut detected at frame {index + 1}")
+
+        if previous_frame is None or is_cut:
+            h_prev.fill(0.0)
 
             flow = np.zeros(
                 (1, 2, 6, 8),
@@ -297,7 +310,7 @@ try:
 
         refined_panel = add_label(
             make_overlay(bgr, refined),
-            "Person 3 - Untrained"
+            "Person 3 - Trained"
         )
 
         comparison = np.hstack([
@@ -371,6 +384,8 @@ print("\nVIDEO INFERENCE SUMMARY")
 print("-" * 50)
 
 print("Frames processed:", len(stats))
+print("Scene-cut detection:", "enabled" if args.scene_cuts else "disabled")
+print("Scene cuts detected:", scene_cut_count)
 print(f"Average flow time: {averages[0]:.2f} ms")
 print(f"Average team time: {averages[1]:.2f} ms")
 print(f"Average edge time: {averages[2]:.2f} ms")

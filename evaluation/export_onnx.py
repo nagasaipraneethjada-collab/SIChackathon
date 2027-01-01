@@ -17,8 +17,8 @@ class Streaming(nn.Module):
         return sal, h_new
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--ckpt", default="checkpoints/s2_600_best.pt")
-ap.add_argument("--out", default="docs/temporal_v1/temporal_spatial_stream.onnx")
+ap.add_argument("--ckpt", default="docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth")
+ap.add_argument("--out", default="results/exports/temporal_spatial_stream_v2_seed0.onnx")
 a = ap.parse_args()
 
 m = TemporalSpatialModel(SpatialSaliencyModel(pretrained=False), hid_ch=64)

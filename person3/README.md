@@ -65,6 +65,21 @@ The trained integrated pipeline was also smoke-tested successfully using
 20 frames extracted from the repository demo video. This test verifies
 runtime execution, not boundary accuracy.
 
+## Optional Scene-Cut Handling
+
+Enable online hard-cut detection using:
+
+    python person3/models/video_inference.py --scene-cuts --results-dir results/person3_scene_cuts
+
+The detector uses HSV histogram distance with a threshold of 0.5.
+Detected cuts reset temporal memory and suppress cross-scene optical flow.
+The default mode preserves the original inference protocol.
+
+Both modes successfully processed 20 synthetic frames.
+The enabled mode detected both expected cuts at frames 8 and 15.
+This is a controlled smoke test, not a real-world detection benchmark.
+Historical training and benchmark results remain unchanged.
+
 ## Preliminary CPU Benchmark
 
 Test sequence: DAVIS blackswan, 50 frames.

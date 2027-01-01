@@ -84,7 +84,7 @@ def main():
     ap.add_argument("--video", default="data/DHF1K/video/603.AVI")
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--n", type=int, default=240)
-    ap.add_argument("--ckpt", default="checkpoints/s2_T32_best.pt")
+    ap.add_argument("--ckpt", default="docs/temporal_v2/weights/temporal_spatial_v2_seed0.pth")
     ap.add_argument("--caption", default="")
     ap.add_argument("--out", default="results/demo.mp4")
     a = ap.parse_args()
