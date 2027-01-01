@@ -42,6 +42,7 @@ Full details: `docs/common_evaluation/final_results/README.md` (evaluation, tabl
 | `configs/` | Official evaluation configurations |
 | `docs/` | Weights, ONNX models, results and reports (`spatial_v1`, `temporal_v1`, `temporal_v2`, `common_evaluation`) |
 | `tests/`, `scripts/` | Tests and utility scripts |
+| `person3/` | Boundary refinement network, DAVIS loader and CPU benchmark (see `person3/README.md`) |
 
 ## Quick start
 
@@ -80,9 +81,9 @@ Reframe demo (9:16 auto-crop driven by the saliency map):
 | TCC implementation (motion-compensated and ground-truth TCC) | Done |
 | Extended fixation and TCC evaluation | Pending results |
 | NSS and fixation AUC on videos 601-620, seed 0 | Done (subset): NSS 1.865 to 2.046, fixation AUC 0.856 to 0.885, see `docs/common_evaluation/fixation_subset` |
-| Boundary refinement | In progress (a guided-filter experiment is in `docs/temporal_results.md`; no gain on the proxy metric) |
-| TASED-Net comparison | In progress |
-| Android deployment and on-phone speed | In progress |
+| Boundary refinement | Network built but untrained, no accuracy result yet (`person3/`). A guided-filter experiment in `docs/temporal_results.md` showed no gain on the proxy metric |
+| TASED-Net comparison | Not completed |
+| Android deployment and on-phone speed | Not completed. Laptop CPU benchmark only (`person3/README.md`) |
 
 ## Data and licences
 
