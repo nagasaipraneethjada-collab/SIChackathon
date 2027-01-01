@@ -6,14 +6,16 @@ A lightweight video saliency model (MobileNetV3-Small spatial model plus a motio
 
 | Item | Where |
 | --- | --- |
-| Presentation (architecture and implementation) | `docs/Video_Saliency_Round2.pptx` |
-| Final demo video (1:59) | [Watch final demonstration](demo_video/Saliency_demo_Round2_Final.mp4) |
+| Presentation (architecture and implementation) | [Download PowerPoint](docs/Video_Saliency_Round2.pptx) |
+| Final demo video (1:59) | [Download final demonstration (MP4)](demo_video/Saliency_demo_Round2_Final.mp4) |
 | Demo video (1:35, heatmap and auto-crop, spatial vs temporal) | `demo_video/Saliency_demo.mp4` (more clips in `demo_video/`) |
 | Code | `models/`, `training/`, `evaluation/`, `motion/`, `scene_detection/` |
 | Weights and ONNX model | `docs/spatial_v1/weights/`, `docs/temporal_v2/` |
 | Evaluation results | `docs/common_evaluation/final_results/` |
 | Corrected reframing demos | `docs/reframe_optimization/demos/` |
 | Reframing validation | `docs/reframe_optimization/validation/` |
+
+GitHub may not preview the final video inline. Open the video link and select Download raw file to watch it locally.
 
 To regenerate a demo clip: `python evaluation/demo_video.py --video data/DHF1K/video/603.AVI --caption "Video 603" --out results/demo_603.mp4` (set `PYTHONPATH=.`).
 
@@ -118,7 +120,30 @@ Weights: `docs/spatial_v1/weights/spatial_model_v1.pth` (spatial) and `docs/temp
 
 On-device model: `docs/temporal_v2/temporal_spatial_stream_v2.onnx` takes one frame, its flow, a reset flag and the previous state, and returns the saliency map and the new state. See `docs/temporal_v2/README.md` for the exact interface.
 
-Official evaluation (needs the DHF1K videos under `data/DHF1K` and the weights copied to `checkpoints/temporal_v2/`):
+Official evaluation requires the DHF1K dataset at `data/DHF1K/`.
+
+On a fresh checkout, prepare the expected checkpoint directory using the three published temporal checkpoints:
+
+```python
+from pathlib import Path
+import shutil
+
+source = Path("docs/temporal_v2/weights")
+target = Path("checkpoints/temporal_v2")
+target.mkdir(parents=True, exist_ok=True)
+
+for seed in range(3):
+    name = f"temporal_spatial_v2_seed{seed}.pth"
+    src = source / name
+    dst = target / name
+
+    if dst.exists():
+        assert src.read_bytes() == dst.read_bytes(), f"Checkpoint differs: {dst}"
+    else:
+        shutil.copy2(src, dst)
+```
+
+Run the official evaluation after preparing the checkpoints:
 
     python -m evaluation.video.cli --config configs/video_evaluation_official_v2_seed0.yaml --device auto --run-id official_v2_seed0
 
